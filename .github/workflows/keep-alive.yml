@@ -1,0 +1,24 @@
+# Keeps the Rasika Render free-tier web service awake so demo visitors don't wait 30-50s.
+# /api/health does NOT query PostgreSQL, so Neon free compute hours stay conserved!
+# Optional override: set BACKEND_URL in Settings -> Secrets and variables -> Actions -> Variables.
+name: Keep Rasika awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /api/health
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+        run: |
+          TARGET="${BACKEND_URL:-https://rasika-restaurant.onrender.com}"
+          curl --silent --show-error --fail --max-time 90 --retry 2 --retry-delay 10 \
+            "${TARGET%/}/api/health"

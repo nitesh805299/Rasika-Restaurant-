@@ -4,26 +4,35 @@
 >
 > **Batching Note:** Run gentle batches of **2–3 images** per turn/subagent when `gemini-nano-banana-3` has capacity to avoid HTTP 503 (`UNAVAILABLE`) bursts.
 
-**Summary (Updated 2026-12-29):**
-- **Done (New Bespoke Nano Banana):** `7 / 60`
+**Summary (Updated 2026-12-30):**
+- **Done (New Bespoke Nano Banana):** `16 / 60`
 - **Done (Existing Pure-Veg Nano Hero Originals, 1 per dish):** `9 / 60`
-- **Total Pure-Veg Nano Locked In:** `16 / 60`
-- **Pending Nano Banana:** `44 / 60`
+- **Total Pure-Veg Nano Locked In:** `25 / 60`
+- **Pending Nano Banana:** `35 / 60`
 
 ---
 
-## Locked In — 16 Dishes
+## Locked In — 25 Dishes
 
-### New Bespoke Dish Photos (7)
+### New Bespoke Dish Photos (16)
 | ID | Slug | Dish Name | Category | File |
 |---|---|---|---|---|
 | 1 | `old-delhi-golgappe` | Old Delhi Golgappe (6 pcs) | Delhi Chaat | `/images/dishes/nano-old-delhi-golgappe.jpg` |
 | 2 | `raj-kachori-royal` | Raj Kachori | Delhi Chaat | `/images/dishes/nano-raj-kachori-royal.jpg` |
+| 3 | `aloo-tikki-chole-chaat` | Chandni Chowk Aloo Tikki | Delhi Chaat | `/images/dishes/nano-aloo-tikki-chole-chaat.jpg` |
+| 4 | `dahi-bhalla-papdi` | Dahi Bhalla Papdi Chaat | Delhi Chaat | `/images/dishes/nano-dahi-bhalla-papdi.jpg` |
+| 5 | `samosa-ragda-chaat` | Samosa Chaat | Delhi Chaat | `/images/dishes/nano-samosa-ragda-chaat.jpg` |
+| 6 | `palak-patta-chaat` | Crispy Palak Patta Chaat | Delhi Chaat | `/images/dishes/nano-palak-patta-chaat.jpg` |
+| 7 | `matar-kulcha-delhi` | Delhi Matar Kulcha | Delhi Chaat | `/images/dishes/nano-matar-kulcha-delhi.jpg` |
+| 45 | `warm-gulab-jamun` | Warm Gulab Jamun (2 pcs) | Mithai & Desserts | `/images/dishes/nano-warm-gulab-jamun.jpg` |
+| 46 | `moong-dal-halwa` | Desi Ghee Moong Dal Halwa | Mithai & Desserts | `/images/dishes/nano-moong-dal-halwa.jpg` |
 | 47 | `kaju-katli-plate` | Silver-Leaf Kaju Katli (250g) | Mithai & Desserts | `/images/dishes/nano-kaju-katli-plate.jpg` |
 | 48 | `desi-ghee-motichoor-ladoo` | Motichoor Ladoo (4 pcs) | Mithai & Desserts | `/images/dishes/nano-desi-ghee-motichoor-ladoo.jpg` |
 | 49 | `jalebi-kesar-rabri` | Hot Desi Ghee Jalebi + Rabri | Mithai & Desserts | `/images/dishes/nano-jalebi-kesar-rabri.jpg` |
 | 50 | `kulfi-falooda-royal` | Royal Matka Kulfi Falooda | Mithai & Desserts | `/images/dishes/nano-kulfi-falooda-royal.jpg` |
 | 51 | `gajar-ka-halwa` | Delhi Winter Gajar Halwa | Mithai & Desserts | `/images/dishes/nano-gajar-ka-halwa.jpg` |
+| 52 | `rajbhog-saffron` | Kesar Rajbhog (2 pcs) | Mithai & Desserts | `/images/dishes/nano-rajbhog-saffron.jpg` |
+| 53 | `besan-ladoo-ghee` | Danedar Besan Ladoo (4 pcs) | Mithai & Desserts | `/images/dishes/nano-besan-ladoo-ghee.jpg` |
 
 ### Existing Pure-Veg Nano Originals Assigned to 1 Hero Dish Each (9)
 | ID | Slug | Dish Name | Category | File |
@@ -40,22 +49,11 @@
 
 ---
 
-## Pending Nano Banana — 44 Dishes (Next Priority Queue)
+## Pending Nano Banana — 35 Dishes (Next Priority Queue)
 
-### Batch Queue 1 — Remaining Delhi Chaat (High Priority)
-- [ ] `4` `dahi-bhalla-papdi` — Dahi Bhalla Papdi Chaat *(hit 503 on 2026-12-29)*
-- [ ] `5` `samosa-ragda-chaat` — Samosa Chaat
-- [ ] `6` `palak-patta-chaat` — Crispy Palak Patta Chaat
-- [ ] `3` `aloo-tikki-chole-chaat` — Chandni Chowk Aloo Tikki
-- [ ] `7` `matar-kulcha-delhi` — Delhi Matar Kulcha
-
-### Batch Queue 2 — Remaining Mithai & Desserts (6)
-- [ ] `45` `warm-gulab-jamun` — Warm Gulab Jamun (2 pcs)
-- [ ] `46` `moong-dal-halwa` — Desi Ghee Moong Dal Halwa
-- [ ] `52` `rajbhog-saffron` — Kesar Rajbhog (2 pcs)
-- [ ] `53` `besan-ladoo-ghee` — Danedar Besan Ladoo (4 pcs)
-- [ ] `54` `malai-ghewar-slice` — Rajasthani Malai Ghewar
-- [ ] `55` `milk-cake-kalakand` — Alwar Milk Cake (250g)
+### Batch Queue 1 — Final 2 Mithai & Desserts
+- [ ] `54` `malai-ghewar-slice` — Rajasthani Malai Ghewar *(hit 503 on 2026-12-30)*
+- [ ] `55` `milk-cake-kalakand` — Alwar Milk Cake (250g) *(hit 503 on 2026-12-30)*
 
 ### Batch Queue 3 — Fast Food & Quick Bites (7)
 - [ ] `11` `honey-chilli-potato` — Crispy Honey Chilli Potato
