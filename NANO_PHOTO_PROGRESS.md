@@ -5,21 +5,23 @@
 > **Batching Note:** Run gentle batches of **2–3 images** per turn/subagent when `gemini-nano-banana-3` has capacity to avoid HTTP 503 (`UNAVAILABLE`) bursts.
 
 **Summary (Updated 2026-12-29):**
-- **Done (New Bespoke Nano Banana):** `5 / 60`
+- **Done (New Bespoke Nano Banana):** `7 / 60`
 - **Done (Existing Pure-Veg Nano Hero Originals, 1 per dish):** `9 / 60`
-- **Total Pure-Veg Nano Locked In:** `14 / 60`
-- **Pending Nano Banana:** `46 / 60`
+- **Total Pure-Veg Nano Locked In:** `16 / 60`
+- **Pending Nano Banana:** `44 / 60`
 
 ---
 
-## Locked In — 14 Dishes
+## Locked In — 16 Dishes
 
-### New Bespoke Dish Photos (5)
+### New Bespoke Dish Photos (7)
 | ID | Slug | Dish Name | Category | File |
 |---|---|---|---|---|
 | 1 | `old-delhi-golgappe` | Old Delhi Golgappe (6 pcs) | Delhi Chaat | `/images/dishes/nano-old-delhi-golgappe.jpg` |
+| 2 | `raj-kachori-royal` | Raj Kachori | Delhi Chaat | `/images/dishes/nano-raj-kachori-royal.jpg` |
 | 47 | `kaju-katli-plate` | Silver-Leaf Kaju Katli (250g) | Mithai & Desserts | `/images/dishes/nano-kaju-katli-plate.jpg` |
 | 48 | `desi-ghee-motichoor-ladoo` | Motichoor Ladoo (4 pcs) | Mithai & Desserts | `/images/dishes/nano-desi-ghee-motichoor-ladoo.jpg` |
+| 49 | `jalebi-kesar-rabri` | Hot Desi Ghee Jalebi + Rabri | Mithai & Desserts | `/images/dishes/nano-jalebi-kesar-rabri.jpg` |
 | 50 | `kulfi-falooda-royal` | Royal Matka Kulfi Falooda | Mithai & Desserts | `/images/dishes/nano-kulfi-falooda-royal.jpg` |
 | 51 | `gajar-ka-halwa` | Delhi Winter Gajar Halwa | Mithai & Desserts | `/images/dishes/nano-gajar-ka-halwa.jpg` |
 
@@ -38,14 +40,12 @@
 
 ---
 
-## Pending Nano Banana — 46 Dishes (Next Priority Queue)
+## Pending Nano Banana — 44 Dishes (Next Priority Queue)
 
-### Batch Queue 1 — Delhi Chaat & Missing Mithai (High Priority)
-- [ ] `2` `raj-kachori-royal` — Raj Kachori *(hit 503 on 2026-12-29)*
+### Batch Queue 1 — Remaining Delhi Chaat (High Priority)
 - [ ] `4` `dahi-bhalla-papdi` — Dahi Bhalla Papdi Chaat *(hit 503 on 2026-12-29)*
-- [ ] `5` `samosa-ragda-chaat` — Samosa Chaat *(hit 503 on 2026-12-29)*
-- [ ] `6` `palak-patta-chaat` — Crispy Palak Patta Chaat *(hit 503 on 2026-12-29)*
-- [ ] `49` `jalebi-kesar-rabri` — Hot Desi Ghee Jalebi + Rabri *(hit 503 on 2026-12-29)*
+- [ ] `5` `samosa-ragda-chaat` — Samosa Chaat
+- [ ] `6` `palak-patta-chaat` — Crispy Palak Patta Chaat
 - [ ] `3` `aloo-tikki-chole-chaat` — Chandni Chowk Aloo Tikki
 - [ ] `7` `matar-kulcha-delhi` — Delhi Matar Kulcha
 

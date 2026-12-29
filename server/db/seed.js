@@ -50,7 +50,7 @@ const MOD_DRINK = [
 const MENU_ITEMS = [
   // 1. Delhi Chaat (7)
   { slug: 'old-delhi-golgappe', name: 'Old Delhi Golgappe (6 pcs)', category: 'Delhi Chaat', station: 'Chaat', jain: 1, best: 1, spicy: 1, price: 90, prep: 5, mods: MOD_CHAAT, img: '/images/dishes/nano-old-delhi-golgappe.jpg', desc: 'Crisp suji & atta puris served with chilled mint-hing jeera water and sweet saunth.' },
-  { slug: 'raj-kachori-royal', name: 'Raj Kachori', category: 'Delhi Chaat', station: 'Chaat', jain: 1, best: 1, spicy: 0, price: 165, prep: 7, mods: MOD_CHAAT, img: IMG.chaat, desc: 'Giant crisp puri loaded with sprouted moong, bhalla, pomegranate, spiced yogurt & chutneys.' },
+  { slug: 'raj-kachori-royal', name: 'Raj Kachori', category: 'Delhi Chaat', station: 'Chaat', jain: 1, best: 1, spicy: 0, price: 165, prep: 7, mods: MOD_CHAAT, img: '/images/dishes/nano-raj-kachori-royal.jpg', desc: 'Giant crisp puri loaded with sprouted moong, bhalla, pomegranate, spiced yogurt & chutneys.' },
   { slug: 'aloo-tikki-chole-chaat', name: 'Chandni Chowk Aloo Tikki', category: 'Delhi Chaat', station: 'Chaat', jain: 0, best: 1, spicy: 1, price: 140, prep: 8, mods: MOD_CHAAT, img: IMG.chaat, desc: 'Desi ghee crisped potato patties layered with warm chole, dahi, ginger & chutneys.' },
   { slug: 'dahi-bhalla-papdi', name: 'Dahi Bhalla Papdi Chaat', category: 'Delhi Chaat', station: 'Chaat', jain: 1, best: 0, spicy: 0, price: 150, prep: 6, mods: MOD_CHAAT, img: IMG.chaat, desc: 'Cloud-soft lentil dumplings & crunchy papdis soaked in silky sweet curd and cumin.' },
   { slug: 'samosa-ragda-chaat', name: 'Samosa Chaat', category: 'Delhi Chaat', station: 'Chaat', jain: 0, best: 0, spicy: 1, price: 110, prep: 6, mods: MOD_CHAAT, img: IMG.chaat, desc: 'Crushed flaky Punjabi samosa topped with spiced chickpeas, onions & tangy mint chutney.' },
@@ -111,7 +111,7 @@ const MENU_ITEMS = [
   { slug: 'moong-dal-halwa', name: 'Desi Ghee Moong Dal Halwa', category: 'Mithai & Desserts', station: 'Kitchen', jain: 1, best: 1, spicy: 0, price: 185, prep: 6, mods: MOD_SWEET, img: IMG.mithai, desc: 'Slow-roasted yellow lentils enriched with pure desi ghee, Kashmiri saffron & almonds.' },
   { slug: 'kaju-katli-plate', name: 'Silver-Leaf Kaju Katli (250g)', category: 'Mithai & Desserts', station: 'Chaat', jain: 1, best: 1, spicy: 0, price: 320, prep: 3, mods: MOD_SWEET, img: '/images/dishes/nano-kaju-katli-plate.jpg', desc: 'Smooth diamond-cut Goan cashew fudge delicately perfumed with rose water & edible silver.' },
   { slug: 'desi-ghee-motichoor-ladoo', name: 'Motichoor Ladoo (4 pcs)', category: 'Mithai & Desserts', station: 'Chaat', jain: 1, best: 1, spicy: 0, price: 160, prep: 3, mods: MOD_SWEET, img: '/images/dishes/nano-desi-ghee-motichoor-ladoo.jpg', desc: 'Fine golden boondi pearls fried in pure cow ghee and bound with melon seeds & cardamom.' },
-  { slug: 'jalebi-kesar-rabri', name: 'Hot Desi Ghee Jalebi + Rabri', category: 'Mithai & Desserts', station: 'Chaat', jain: 1, best: 1, spicy: 0, price: 175, prep: 8, mods: MOD_SWEET, img: IMG.mithai, desc: 'Crisp spiral saffron jalebis dipped hot in syrup and served beside thick chilled malai rabri.' },
+  { slug: 'jalebi-kesar-rabri', name: 'Hot Desi Ghee Jalebi + Rabri', category: 'Mithai & Desserts', station: 'Chaat', jain: 1, best: 1, spicy: 0, price: 175, prep: 8, mods: MOD_SWEET, img: '/images/dishes/nano-jalebi-kesar-rabri.jpg', desc: 'Crisp spiral saffron jalebis dipped hot in syrup and served beside thick chilled malai rabri.' },
   { slug: 'kulfi-falooda-royal', name: 'Royal Matka Kulfi Falooda', category: 'Mithai & Desserts', station: 'Drinks', jain: 1, best: 0, spicy: 0, price: 165, prep: 5, mods: MOD_SWEET, img: '/images/dishes/nano-kulfi-falooda-royal.jpg', desc: 'Slow-reduced malai kulfi layered with rose syrup, silky falooda vermicelli & basil seeds.' },
   { slug: 'gajar-ka-halwa', name: 'Delhi Winter Gajar Halwa', category: 'Mithai & Desserts', station: 'Kitchen', jain: 1, best: 0, spicy: 0, price: 175, prep: 6, mods: MOD_SWEET, img: '/images/dishes/nano-gajar-ka-halwa.jpg', desc: 'Sweet red carrots simmered slowly with full-cream milk, khoya, ghee & toasted cashews.' },
   { slug: 'rajbhog-saffron', name: 'Kesar Rajbhog (2 pcs)', category: 'Mithai & Desserts', station: 'Chaat', jain: 1, best: 0, spicy: 0, price: 120, prep: 3, mods: MOD_SWEET, img: IMG.mithai, desc: 'Large saffron-soaked Bengali chhena dumplings stuffed with dry fruits & crushed cardamom.' },
@@ -174,6 +174,17 @@ async function seedDatabase() {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(slug) DO NOTHING`,
         [m.slug, m.name, m.category, m.station, dbBool(m.jain), dbBool(m.best), dbBool(m.spicy), m.price, m.desc, m.img, m.prep, JSON.stringify(m.mods)]
+      );
+    }
+  }
+
+  // Automatically promote newly bundled Nano Banana photos into existing DB rows
+  // (never overwrites custom owner-uploaded photos under /images/uploads/).
+  for (const m of MENU_ITEMS) {
+    if (m.img.startsWith('/images/dishes/nano-')) {
+      await db.run(
+        "UPDATE menu_items SET image_url = ?, updated_at = datetime('now') WHERE slug = ? AND image_url != ? AND image_url NOT LIKE '/images/uploads/%'",
+        [m.img, m.slug, m.img]
       );
     }
   }
