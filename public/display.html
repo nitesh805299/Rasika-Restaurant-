@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Order Pickup Display — Rasika</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/rasika.css" />
+</head>
+<body class="bg-[#161311] text-[#f6f2ea] min-h-screen flex flex-col">
+  <header class="px-8 py-5 border-b border-[#f6f2ea]/15 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <span class="font-display text-3xl text-[#f6f2ea]" data-brand-name>Rasika</span>
+      <span class="font-mono-code text-xs uppercase tracking-[0.22em] text-[#c9a96e]">Live Token Display</span>
+    </div>
+    <div class="font-mono-code text-sm text-[#c7bfb4]" id="tv-clock">--:--</div>
+  </header>
+
+  <main class="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#f6f2ea]/15">
+    <section class="p-8 sm:p-10">
+      <div class="font-mono-code text-xs uppercase tracking-[0.28em] text-[#c9a96e] mb-6">Now Preparing</div>
+      <div id="tv-prep" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+    </section>
+    <section class="p-8 sm:p-10 bg-[#1a221c]">
+      <div class="font-mono-code text-xs uppercase tracking-[0.28em] text-[#6ee7b7] mb-6">Ready for Pickup / Serving</div>
+      <div id="tv-ready" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    function card(o, ready) {
+      return `<div class="p-5 rounded-[3px] border ${ready ? 'border-[#6ee7b7]/60 bg-[#0f2e1c]' : 'border-[#f6f2ea]/15 bg-[#221d1a]'} text-center">
+        <div class="font-mono-code text-4xl font-semibold ${ready ? 'text-[#a7f3d0]' : 'text-[#f6f2ea]'}">${o.token_number}</div>
+        <div class="font-mono-code text-[10px] uppercase tracking-widest mt-1.5 opacity-75">${o.table_code ? 'Table ' + escapeHTML(o.table_code) : escapeHTML(o.order_type)}</div>
+      </div>`;
+    }
+    async function load() {
+      const d = await API.get('/api/orders/display-board');
+      document.getElementById('tv-prep').innerHTML = d.preparing.length ? d.preparing.map((o) => card(o, false)).join('') : '<p class="text-sm text-[#9c9388] col-span-full">No orders waiting right now.</p>';
+      document.getElementById('tv-ready').innerHTML = d.ready.length ? d.ready.map((o) => card(o, true)).join('') : '<p class="text-sm text-[#9c9388] col-span-full">Fresh orders coming soon.</p>';
+    }
+    const sse = new EventSource('/api/events?channel=display');
+    sse.addEventListener('order.created', load);
+    sse.addEventListener('order.updated', load);
+    setInterval(() => { document.getElementById('tv-clock').textContent = new Date().toLocaleTimeString('en-IN'); }, 1000);
+    applyBrandMeta();
+    load();
+  </script>
+</body>
+</html>

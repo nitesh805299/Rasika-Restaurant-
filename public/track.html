@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Order Tracker — Rasika Pure Veg</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css" />
+  <link rel="stylesheet" href="/css/rasika.css" />
+</head>
+<body class="bg-[#f6f2ea] min-h-screen">
+  <header class="bg-[#f6f2ea] rule-b">
+    <div class="max-w-3xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="/order" class="text-xs font-semibold uppercase tracking-[0.14em] flex items-center gap-1.5 hover:text-[#8f2d24]"><i class="ri-arrow-left-line"></i> Order More</a>
+      <span class="font-display text-2xl font-semibold" data-brand-name>Rasika</span>
+      <span class="font-mono-code text-[10px] uppercase tracking-wider text-[#15803d] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#15803d] animate-pulse"></span> Live</span>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-5 py-10">
+    <div id="tracker-card" class="bg-[#fcfaf6] rule-all rounded-[4px] p-6 sm:p-10 space-y-8">
+      <div class="text-center">
+        <span class="font-mono-code text-xs uppercase tracking-[0.22em] text-[#8f2d24]">Token #<span id="tr-token">---</span></span>
+        <h1 class="font-display text-4xl font-medium text-[#161311] mt-1" id="tr-code">Loading...</h1>
+        <p class="text-sm text-[#6e645b] mt-2" id="tr-meta"></p>
+      </div>
+
+      <!-- Progress Steps (tightened mobile tracking so CONFIRMED never clips!) -->
+      <div class="grid grid-cols-4 gap-1.5 sm:gap-2 text-center" id="tr-steps">
+        <div data-step="confirmed" class="px-1 py-3 rule-all rounded-[2px]"><i class="ri-file-list-3-line text-lg sm:text-xl block mb-1"></i><span class="font-mono-code text-[9px] sm:text-[10px] tracking-[0.02em] sm:tracking-wider uppercase">Confirmed</span></div>
+        <div data-step="preparing" class="px-1 py-3 rule-all rounded-[2px]"><i class="ri-fire-line text-lg sm:text-xl block mb-1"></i><span class="font-mono-code text-[9px] sm:text-[10px] tracking-[0.02em] sm:tracking-wider uppercase">Cooking</span></div>
+        <div data-step="ready" class="px-1 py-3 rule-all rounded-[2px]"><i class="ri-notification-3-line text-lg sm:text-xl block mb-1"></i><span class="font-mono-code text-[9px] sm:text-[10px] tracking-[0.02em] sm:tracking-wider uppercase">Ready</span></div>
+        <div data-step="completed" class="px-1 py-3 rule-all rounded-[2px]"><i class="ri-check-double-line text-lg sm:text-xl block mb-1"></i><span class="font-mono-code text-[9px] sm:text-[10px] tracking-[0.02em] sm:tracking-wider uppercase">Served</span></div>
+      </div>
+
+      <div id="tr-items" class="space-y-3 rule-t rule-b py-5"></div>
+
+      <div class="flex justify-between font-mono-code text-sm font-semibold text-[#161311]">
+        <span>Total (<span id="tr-pay"></span>)</span>
+        <span id="tr-total">₹0</span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+        <a href="/order" class="btn-outline w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center !py-2.5 !px-5 text-xs">Order Another Round</a>
+        <a href="/display" class="btn-primary w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center !py-2.5 !px-5 text-xs">View Pickup TV Screen</a>
+      </div>
+    </div>
+
+    <!-- SMART GOOGLE REVIEW FUNNEL -->
+    <div id="review-box" class="mt-6 bg-[#fcfaf6] rule-all rounded-[4px] p-6 sm:p-8 text-center space-y-4">
+      <div class="font-mono-code text-[10px] uppercase tracking-[0.22em] text-[#8f2d24]">Rate Your Experience</div>
+      <h2 class="font-display text-2xl font-medium">How was your meal at Rasika?</h2>
+      <div class="flex justify-center gap-1.5 text-3xl" id="star-row">
+        <button onclick="pickStar(1)" data-s="1" class="star-btn min-w-[44px] min-h-[44px] text-[#d9cfc0] hover:text-[#c9a96e] transition">★</button>
+        <button onclick="pickStar(2)" data-s="2" class="star-btn min-w-[44px] min-h-[44px] text-[#d9cfc0] hover:text-[#c9a96e] transition">★</button>
+        <button onclick="pickStar(3)" data-s="3" class="star-btn min-w-[44px] min-h-[44px] text-[#d9cfc0] hover:text-[#c9a96e] transition">★</button>
+        <button onclick="pickStar(4)" data-s="4" class="star-btn min-w-[44px] min-h-[44px] text-[#d9cfc0] hover:text-[#c9a96e] transition">★</button>
+        <button onclick="pickStar(5)" data-s="5" class="star-btn min-w-[44px] min-h-[44px] text-[#d9cfc0] hover:text-[#c9a96e] transition">★</button>
+      </div>
+      <textarea id="fb-comment" rows="2" placeholder="Tell us what you loved (or what we can fix)..." class="hidden w-full max-w-md mx-auto px-3 py-2 bg-white rule-all rounded-[2px] text-xs outline-none"></textarea>
+      <button id="fb-submit" onclick="sendFeedback()" class="hidden btn-primary !py-2.5 !px-6 text-xs">Submit Feedback</button>
+      <div id="fb-result" class="hidden max-w-md mx-auto p-4 rounded-[2px] text-sm"></div>
+    </div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    const orderCode = window.location.pathname.split('/').pop().toUpperCase();
+    const ORDER_FLOW = ['confirmed', 'preparing', 'ready', 'completed'];
+
+    function paintOrder(o) {
+      document.getElementById('tr-code').textContent = o.orderCode;
+      document.getElementById('tr-token').textContent = o.tokenNumber;
+      document.getElementById('tr-meta').textContent = `${o.orderType.replace('_', ' ').toUpperCase()}${o.tableCode ? ' · Table ' + o.tableCode : ''} · ${o.customerName}`;
+      document.getElementById('tr-pay').textContent = `${o.paymentMethod} · ${o.paymentStatus.toUpperCase()}`;
+      document.getElementById('tr-total').textContent = formatINR(o.total);
+
+      const curIdx = o.status === 'served' ? 3 : ORDER_FLOW.indexOf(o.status);
+      document.querySelectorAll('#tr-steps [data-step]').forEach((el, idx) => {
+        const active = idx <= curIdx;
+        el.classList.toggle('bg-[#161311]', active);
+        el.classList.toggle('text-[#f6f2ea]', active);
+        el.classList.toggle('border-[#161311]', active);
+      });
+
+      document.getElementById('tr-items').innerHTML = o.items.map((i) => `
+        <div class="flex justify-between items-start text-sm">
+          <div>
+            <span class="veg-mark mr-1.5 align-middle"></span>
+            <span class="font-medium">${escapeHTML(i.name)} × ${i.quantity}</span>
+            <div class="text-xs text-[#6e645b] ml-5">${escapeHTML(i.spiceLevel)}${i.isJain ? ' · Jain' : ''}${i.addons?.length ? ' · ' + i.addons.map((a) => escapeHTML(a.name)).join(', ') : ''}</div>
+          </div>
+          <span class="font-mono-code font-semibold">${formatINR(i.lineTotal)}</span>
+        </div>`).join('');
+    }
+
+    async function load() {
+      try {
+        const data = await API.get(`/api/orders/track/${encodeURIComponent(orderCode)}`);
+        paintOrder(data.order);
+      } catch (err) {
+        document.getElementById('tr-code').textContent = 'Order not found';
+        document.getElementById('tr-meta').textContent = err.message;
+      }
+    }
+
+    const sse = new EventSource(`/api/events?channel=${encodeURIComponent('track:' + orderCode)}`);
+    sse.addEventListener('order.updated', (e) => {
+      const o = JSON.parse(e.data);
+      if (o.orderCode === orderCode) { paintOrder(o); showToast(`Status updated: ${o.status.toUpperCase()}`); }
+    });
+
+    let pickedRating = 0;
+    function pickStar(n) {
+      pickedRating = n;
+      document.querySelectorAll('.star-btn').forEach((b) => {
+        const on = Number(b.dataset.s) <= n;
+        b.classList.toggle('text-[#c9a96e]', on);
+        b.classList.toggle('text-[#d9cfc0]', !on);
+      });
+      document.getElementById('fb-comment').classList.remove('hidden');
+      document.getElementById('fb-submit').classList.remove('hidden');
+    }
+    async function sendFeedback() {
+      if (!pickedRating) return;
+      try {
+        const res = await API.post('/api/feedback', {
+          orderCode,
+          rating: pickedRating,
+          comment: document.getElementById('fb-comment').value.trim(),
+        });
+        const box = document.getElementById('fb-result');
+        box.classList.remove('hidden');
+        if (res.routedTo === 'google') {
+          box.className = 'max-w-md mx-auto p-4 rounded-[2px] text-sm bg-[#f1f8f3] border border-[#15803d]/40 text-[#15803d] space-y-3';
+          box.innerHTML = `<div class="font-semibold">${escapeHTML(res.message)}</div><a href="${escapeHTML(res.googleReviewUrl)}" target="_blank" rel="noopener" class="inline-block btn-primary !bg-[#15803d] !border-[#15803d] !py-2 !px-5 text-xs">Leave a Google Review ↗</a>`;
+        } else {
+          box.className = 'max-w-md mx-auto p-4 rounded-[2px] text-sm bg-[#ede6d9] border border-[#8f2d24]/30 text-[#2b2520]';
+          box.textContent = res.message;
+        }
+        document.getElementById('fb-submit').classList.add('hidden');
+      } catch (err) {
+        showToast(err.message || 'Could not submit feedback. Please try again.', 'err');
+      }
+    }
+
+    applyBrandMeta();
+    load();
+  </script>
+</body>
+</html>

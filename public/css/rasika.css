@@ -1,0 +1,167 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --parchment: #f6f2ea;
+  --linen: #ede6d9;
+  --paper: #fcfaf6;
+  --espresso: #161311;
+  --charcoal: #221d1a;
+  --ink: #2b2520;
+  --muted: #6e645b;
+  --rule: #d9cfc0;
+  --rule-dark: rgba(246, 242, 234, 0.16);
+  --terracotta: #8f2d24;
+  --terracotta-dark: #712119;
+  --brass: #a8844a;
+  --veg: #15803d;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background-color: var(--parchment);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display { font-family: 'Fraunces', Georgia, serif; }
+.font-mono-code { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Official Indian FSSAI Pure Veg Symbol */
+.veg-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--veg);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.veg-mark::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--veg);
+}
+
+/* Editorial hairlines */
+.rule-b { border-bottom: 1px solid var(--rule); }
+.rule-t { border-top: 1px solid var(--rule); }
+.rule-all { border: 1px solid var(--rule); }
+
+/* Primary & Secondary Editorial Buttons (sharp agency corners) */
+.btn-primary {
+  background: var(--terracotta);
+  color: #fffaf3;
+  border: 1px solid var(--terracotta);
+  border-radius: 3px;
+  padding: 0.78rem 1.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.2s ease, transform 0.15s ease;
+  cursor: pointer;
+}
+.btn-primary:hover { background: var(--terracotta-dark); }
+.btn-primary:active { transform: scale(0.985); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  padding: 0.78rem 1.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.btn-outline:hover { background: var(--ink); color: var(--parchment); }
+
+.btn-outline-light {
+  background: transparent;
+  color: var(--parchment);
+  border: 1px solid rgba(246, 242, 234, 0.7);
+  border-radius: 3px;
+  padding: 0.78rem 1.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.btn-outline-light:hover { background: var(--parchment); color: var(--espresso); }
+
+/* Cinematic Hero Ken Burns Motion Reel (smooth zero-lag crossfade) */
+.hero-reel-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.4s ease-in-out;
+  will-change: transform, opacity;
+}
+.hero-reel-slide.active {
+  opacity: 1;
+  animation: kenBurns 8.5s ease-out forwards;
+}
+.hero-reel-paused .hero-reel-slide.active {
+  animation-play-state: paused;
+}
+@keyframes kenBurns {
+  0% { transform: scale(1.06) translate3d(0, 0, 0); }
+  100% { transform: scale(1.0) translate3d(-1.2%, -0.8%, 0); }
+}
+
+/* Broadsheet two-column divider (Dishoom style) */
+@media (min-width: 1024px) {
+  .broadsheet-grid > article:nth-child(odd) {
+    padding-right: 2.5rem;
+    border-right: 1px solid var(--rule);
+  }
+  .broadsheet-grid > article:nth-child(even) {
+    padding-left: 2.5rem;
+  }
+}
+
+/* Diamond ornamental divider */
+.ornament-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--brass);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+}
+.ornament-rule::before,
+.ornament-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* Clean custom scrollbar */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Printable GST Invoice & QR Stands */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .print-card { break-inside: avoid; border: 1px solid #222 !important; }
+}

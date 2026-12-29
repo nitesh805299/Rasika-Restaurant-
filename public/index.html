@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rasika — Pure Veg Heritage Kitchen, Delhi Chaat &amp; Mithai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css" />
+  <link rel="stylesheet" href="/css/rasika.css" />
+</head>
+<body>
+
+  <!-- ================= EDITORIAL STICKY HEADER (NO ADMIN LINK — REAL RESTAURANT SITE) ================= -->
+  <header class="sticky top-0 z-40 bg-[#f6f2ea]/95 backdrop-blur-md rule-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left Nav (Browse) -->
+      <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-[0.14em] text-[#2b2520]">
+        <a href="#story" class="hover:text-[#8f2d24] transition whitespace-nowrap">Story</a>
+        <a href="#menu" class="hover:text-[#8f2d24] transition whitespace-nowrap">Menu</a>
+        <a href="#mithai" class="hover:text-[#8f2d24] transition whitespace-nowrap">Mithai</a>
+        <a href="/display" class="hover:text-[#8f2d24] transition whitespace-nowrap">Live Tokens</a>
+      </nav>
+
+      <!-- Centered Heritage Wordmark -->
+      <a href="/" class="flex flex-col items-start sm:items-center leading-none shrink-0">
+        <span class="hidden sm:block text-[10px] tracking-[0.35em] text-[#8f2d24] font-semibold mb-1">रसिका</span>
+        <span class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#161311] whitespace-nowrap" data-brand-name>Rasika</span>
+        <span class="hidden sm:block text-[9px] uppercase tracking-[0.28em] text-[#6e645b] mt-1 whitespace-nowrap">Est. New Delhi · Pure Veg</span>
+      </a>
+
+      <!-- Right Actions (Convert) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="lang-btn" onclick="toggleLang()" class="whitespace-nowrap shrink-0 font-mono-code text-[11px] font-semibold px-2.5 min-h-[38px] border border-[#d9cfc0] rounded-[2px] hover:border-[#8f2d24] transition">EN | हिं</button>
+        <button onclick="openReserveModal()" class="hidden sm:inline-flex items-center whitespace-nowrap shrink-0 text-xs font-semibold uppercase tracking-[0.12em] px-4 min-h-[40px] border border-[#2b2520] rounded-[3px] hover:bg-[#2b2520] hover:text-[#f6f2ea] transition">
+          Reserve
+        </button>
+        <a href="/order" class="btn-primary inline-flex items-center whitespace-nowrap shrink-0 !py-2.5 !px-3.5 sm:!px-4 min-h-[38px] text-[11px] sm:text-xs">
+          <span>Order Online</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= FULL-BLEED CINEMATIC MOTION REEL HERO ================= -->
+  <section id="hero-reel" class="relative h-[86vh] min-h-[580px] max-h-[820px] bg-[#161311] overflow-hidden">
+    <!-- Optional real MP4 drop-in support: place hero-reel.mp4 inside public/media/ -->
+    <div id="reel-slides" class="absolute inset-0">
+      <div class="hero-reel-slide active" style="background-image:url('/images/hero-feast.jpg')"></div>
+      <div class="hero-reel-slide" style="background-image:url('/images/veg-tandoor.jpg')"></div>
+      <div class="hero-reel-slide" style="background-image:url('/images/veg-chole.jpg')"></div>
+      <div class="hero-reel-slide" style="background-image:url('/images/cat-mithai.jpg')"></div>
+      <div class="hero-reel-slide" style="background-image:url('/images/cat-drinks.jpg')"></div>
+    </div>
+    <!-- Subtle dark warm scrim for editorial legibility -->
+    <div class="absolute inset-0 bg-gradient-to-t from-[#161311]/90 via-[#161311]/40 to-[#161311]/35"></div>
+
+    <div class="relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-8 flex flex-col justify-end pb-16 sm:pb-20">
+      <div class="max-w-2xl text-[#f6f2ea]">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="veg-mark !border-[#6ee7b7] bg-[#161311]/60"></span>
+          <span class="font-mono-code text-[11px] uppercase tracking-[0.22em] text-[#e5d5b7]">100% Pure Vegetarian · Connaught Place, New Delhi</span>
+        </div>
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-[68px] font-medium leading-[1.03] tracking-tight">
+          Old Delhi warmth,<br />
+          <em class="italic font-normal text-[#e9d5b1]">served fresh</em> to your table.
+        </h1>
+        <p class="mt-5 text-sm sm:text-base text-[#f6f2ea]/85 max-w-xl leading-relaxed">
+          From slow-cooked 18-hour Dal Makhani and crisp Chandni Chowk chaat to café fast food and handcrafted desi ghee mithai — 60 pure vegetarian dishes ready to order via table QR, takeaway, or home delivery.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="/order" class="btn-primary">Order Now · 60 Dishes</a>
+          <button onclick="openReserveModal()" class="btn-outline-light">Reserve a Table</button>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Cinematic Reel Controls (Dishoom style — visible on mobile too!) -->
+      <div class="flex items-center gap-3 absolute right-4 sm:right-8 bottom-4 sm:bottom-16 text-[#f6f2ea]/85 font-mono-code text-[10px] sm:text-[11px] uppercase tracking-[0.16em]">
+        <div class="flex gap-1.5" id="reel-dots"></div>
+        <button id="reel-toggle" onclick="toggleReel()" class="px-2.5 sm:px-3 py-1.5 min-h-[34px] border border-[#f6f2ea]/40 rounded-[2px] hover:bg-[#f6f2ea] hover:text-[#161311] transition flex items-center gap-1 whitespace-nowrap">
+          <i id="reel-icon" class="ri-pause-line"></i> <span id="reel-label" class="hidden sm:inline">Pause Reel</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TARTINE-INSPIRED INTENT SPLIT ================= -->
+  <section class="bg-[#fcfaf6] rule-b">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#d9cfc0]">
+      <a href="/order?mode=dine_in" class="group py-10 md:px-8 md:pl-0 flex items-start justify-between gap-4 hover:opacity-90 transition">
+        <div>
+          <span class="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#8f2d24]">01 · Dine-In</span>
+          <h2 class="font-display text-2xl font-medium mt-2 text-[#161311]">Order via Table QR</h2>
+          <p class="text-sm text-[#6e645b] mt-1.5 leading-relaxed">Scan at your table, customize spice or Jain prep, and add rounds onto one combined bill.</p>
+        </div>
+        <i class="ri-arrow-right-up-line text-xl text-[#a8844a] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+      </a>
+      <a href="/order?mode=takeaway" class="group py-10 md:px-8 flex items-start justify-between gap-4 hover:opacity-90 transition">
+        <div>
+          <span class="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#8f2d24]">02 · Express Pickup</span>
+          <h2 class="font-display text-2xl font-medium mt-2 text-[#161311]">Takeaway &amp; Token</h2>
+          <p class="text-sm text-[#6e645b] mt-1.5 leading-relaxed">Skip the queue. Get an instant live pickup token number synced with our counter TV screen.</p>
+        </div>
+        <i class="ri-arrow-right-up-line text-xl text-[#a8844a] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+      </a>
+      <a href="/order?mode=delivery" class="group py-10 md:px-8 md:pr-0 flex items-start justify-between gap-4 hover:opacity-90 transition">
+        <div>
+          <span class="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#8f2d24]">03 · Direct Delivery</span>
+          <h2 class="font-display text-2xl font-medium mt-2 text-[#161311]">Home Delivery</h2>
+          <p class="text-sm text-[#6e645b] mt-1.5 leading-relaxed">Order direct with zero aggregator markup — pay via UPI, Card, or Cash on Delivery.</p>
+        </div>
+        <i class="ri-arrow-right-up-line text-xl text-[#a8844a] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= EDITORIAL STORY (ALTERNATING 50/50 SPLIT) ================= -->
+  <section id="story" class="bg-[#f6f2ea] py-16 lg:py-28 scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div class="lg:col-span-6">
+          <img src="/images/veg-chole.jpg" alt="Old Delhi Chole Bhature" class="w-full aspect-[4/3] object-cover rounded-[3px] rule-all" />
+          <p class="font-mono-code text-[10px] uppercase tracking-[0.2em] text-[#6e645b] mt-3">Above: Old Delhi Chole Bhature with pickled carrots &amp; mint chutney</p>
+        </div>
+        <div class="lg:col-span-6 space-y-5">
+          <span class="font-mono-code text-xs uppercase tracking-[0.24em] text-[#8f2d24]">Our Kitchen Philosophy</span>
+          <h2 class="font-display text-3xl sm:text-5xl font-medium leading-[1.1] text-[#161311]">
+            Pure vegetarian heritage,<br /><em class="italic font-normal">without compromise.</em>
+          </h2>
+          <p class="text-[#544c45] leading-relaxed text-base">
+            Inspired by the bustling lanes of Chandni Chowk and the quiet grace of New Delhi courtyard dining, Rasika brings together three worlds under one roof — classic tandoor &amp; slow-cooked curries, bold café fast food, and freshly made desi ghee mithai.
+          </p>
+          <div class="grid grid-cols-3 gap-5 pt-5 rule-t">
+            <div>
+              <div class="font-display text-3xl font-medium text-[#8f2d24] tabular-nums">60</div>
+              <div class="text-xs text-[#6e645b] mt-1">Pure Veg Dishes</div>
+            </div>
+            <div>
+              <div class="font-display text-3xl font-medium text-[#161311] tabular-nums">12</div>
+              <div class="text-xs text-[#6e645b] mt-1">Fresh Mithai Daily</div>
+            </div>
+            <div>
+              <div class="font-display text-3xl font-medium text-[#161311] tabular-nums">18 Hr</div>
+              <div class="text-xs text-[#6e645b] mt-1">Slow Dal Makhani</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dark Espresso Contrast Band (Carbone-style) -->
+      <div class="bg-[#161311] text-[#f6f2ea] rounded-[4px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <div class="lg:col-span-6 p-8 sm:p-14 flex flex-col justify-center space-y-5">
+          <span class="font-mono-code text-xs uppercase tracking-[0.24em] text-[#c9a96e]">Delhi Fast Food &amp; Café Classics</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-medium leading-[1.15]">
+            Built for evening cravings &amp; family tables alike.
+          </h2>
+          <p class="text-[#d7cfc2] leading-relaxed text-sm sm:text-base">
+            Crispy Aloo Tikki Cheese Burgers, Peri-Peri Masala Fries, Wok Hakka Noodles, Butter Pav Bhaji, and Paneer Tikka Kathi Rolls — freshly made to order in our dedicated Fast Food &amp; Chaat stations so every dish arrives piping hot.
+          </p>
+          <div class="pt-2">
+            <a href="/order?cat=Fast%20Food" class="btn-outline-light inline-block">Explore Fast Food</a>
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <img src="/images/veg-fastfood.jpg" alt="Delhi pure veg fast food" class="w-full h-full min-h-[300px] object-cover" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BROADSHEET HTML MENU (60 PURE VEG ITEMS) ================= -->
+  <section id="menu" class="bg-[#fcfaf6] py-16 lg:py-24 rule-t rule-b scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="ornament-rule mb-4"><span>◊</span></div>
+        <span class="font-mono-code text-xs uppercase tracking-[0.24em] text-[#8f2d24]">Pure Veg · All Prices in INR (₹)</span>
+        <h2 class="font-display text-4xl sm:text-5xl font-medium text-[#161311] mt-2">The Menu</h2>
+        <p class="text-sm text-[#6e645b] mt-3">Browse all 60 dishes across chaat, fast food, tandoor, curries, breads, biryani, royal thalis, mithai &amp; drinks. Tap any dish to customize &amp; order.</p>
+      </div>
+
+      <!-- Category Tabs (Balthazar Daypart Rhythm with generous spacing) -->
+      <div id="menu-tabs" class="flex items-center justify-start lg:justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-4 mb-6 rule-b"></div>
+
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-10">
+        <div class="flex items-center gap-2 text-xs">
+          <button onclick="toggleMenuFilter('bestseller', this)" class="filter-btn px-3.5 min-h-[38px] border border-[#d9cfc0] rounded-[2px] font-semibold text-[#2b2520] hover:border-[#8f2d24] transition whitespace-nowrap">★ Bestsellers</button>
+          <button onclick="toggleMenuFilter('jain', this)" class="filter-btn px-3.5 min-h-[38px] border border-[#d9cfc0] rounded-[2px] font-semibold text-[#2b2520] hover:border-[#15803d] transition whitespace-nowrap">Jain Option</button>
+        </div>
+        <span class="font-mono-code text-xs text-[#6e645b]"><span id="menu-count">0</span> dishes · <a href="/order" class="text-[#8f2d24] underline font-medium whitespace-nowrap">Open Cart →</a></span>
+      </div>
+
+      <!-- Broadsheet 2-Column Editorial Menu Grid -->
+      <div id="broadsheet-menu" class="broadsheet-grid grid grid-cols-1 lg:grid-cols-2"></div>
+
+      <div class="text-center mt-14">
+        <a href="/order" class="btn-primary inline-flex items-center gap-2">
+          <span>Order &amp; Customize Online</span>
+          <i class="ri-arrow-right-line"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DEDICATED MITHAI SHOWCASE (12 ITEMS) ================= -->
+  <section id="mithai" class="bg-[#ede6d9] py-20 lg:py-24">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-5 space-y-5">
+        <span class="font-mono-code text-xs uppercase tracking-[0.24em] text-[#8f2d24]">12 Handcrafted Daily</span>
+        <h2 class="font-display text-4xl font-medium text-[#161311] leading-tight">
+          Desi Ghee Mithai &amp; Festive Boxes
+        </h2>
+        <p class="text-[#544c45] leading-relaxed text-sm sm:text-base">
+          Prepared every morning in small brass kadhais using pure cow ghee, Kashmiri saffron, and fresh khoya — Kesar Rasmalai, Motichoor Ladoo, Kaju Katli, Hot Jalebi with Rabri, Malai Ghewar, Alwar Milk Cake, and more.
+        </p>
+        <div class="grid grid-cols-2 gap-3 text-xs text-[#2b2520] pt-2">
+          <div class="border-l-2 border-[#8f2d24] pl-3">Kesar Rasmalai · ₹145</div>
+          <div class="border-l-2 border-[#8f2d24] pl-3">Kaju Katli (250g) · ₹320</div>
+          <div class="border-l-2 border-[#8f2d24] pl-3">Jalebi + Rabri · ₹175</div>
+          <div class="border-l-2 border-[#8f2d24] pl-3">Malai Ghewar · ₹210</div>
+        </div>
+        <div class="pt-3">
+          <a href="/order?cat=Mithai%20%26%20Desserts" class="btn-outline inline-block">Order All 12 Sweets</a>
+        </div>
+      </div>
+      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <img src="/images/cat-mithai.jpg" alt="Kesar Rasmalai and Gulab Jamun" class="w-full aspect-[4/3] object-cover rounded-[3px] rule-all" />
+        <img src="/images/cat-drinks.jpg" alt="Mango Lassi and Masala Kulhad Chai" class="w-full aspect-[4/3] object-cover rounded-[3px] rule-all" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-[#161311] text-[#f6f2ea] py-16">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#f6f2ea]/15">
+      <div>
+        <div class="text-[10px] tracking-[0.35em] text-[#c9a96e] mb-1">रसिका</div>
+        <div class="font-display text-3xl font-medium" data-brand-name>Rasika</div>
+        <p class="text-xs text-[#c7bfb4] mt-3 leading-relaxed">Pure Vegetarian Heritage Dining, Old Delhi Chaat, Café Fast Food &amp; Artisanal Mithai.</p>
+      </div>
+      <div>
+        <h4 class="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#c9a96e] mb-4">Hours</h4>
+        <p class="text-sm text-[#e8e1d5]">Monday – Sunday</p>
+        <p class="text-sm text-[#c7bfb4] mt-1">11:30 AM – 11:00 PM</p>
+        <p class="text-xs text-[#9c9388] mt-3">Chaat Counter opens 12 PM daily</p>
+      </div>
+      <div>
+        <h4 class="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#c9a96e] mb-4">Visit Us</h4>
+        <p class="text-sm text-[#e8e1d5]" data-brand-city>Connaught Place, New Delhi</p>
+        <p class="text-sm text-[#c7bfb4] mt-1" data-brand-phone>+91 11 4567 8900</p>
+        <p class="font-mono-code text-[11px] text-[#9c9388] mt-3">GSTIN: <span data-brand-gstin>07AABCR1234F1Z5</span></p>
+      </div>
+      <div>
+        <h4 class="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#c9a96e] mb-4">Quick Links</h4>
+        <ul class="space-y-2 text-sm text-[#c7bfb4]">
+          <li><a href="/order" class="hover:text-[#f6f2ea]">Order Online / Table QR</a></li>
+          <li><button onclick="openReserveModal()" class="hover:text-[#f6f2ea]">Reserve a Table</button></li>
+          <li><a href="/display" class="hover:text-[#f6f2ea]">Takeaway Token Screen</a></li>
+          <li><a href="#menu" class="hover:text-[#f6f2ea]">Full 60-Item Menu</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[#9c9388]">
+      <span>© 2026 <span data-brand-name>Rasika</span>. All rights reserved. Prices in INR (₹) excl. 5% GST.</span>
+      <span class="font-mono-code text-[10px] uppercase tracking-[0.18em]">FSSAI Pure Veg Certified</span>
+    </div>
+  </footer>
+
+  <!-- ================= INLINE TABLE RESERVATION MODAL ================= -->
+  <div id="reserve-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="closeReserveModal()" class="absolute inset-0 bg-[#161311]/75 backdrop-blur-sm"></div>
+    <div class="relative bg-[#fcfaf6] rule-all rounded-[4px] max-w-lg w-full p-7 sm:p-9 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <button onclick="closeReserveModal()" class="absolute right-3 top-3 w-11 h-11 flex items-center justify-center text-[#6e645b] hover:text-[#161311] text-2xl"><i class="ri-close-line"></i></button>
+      <span class="font-mono-code text-[11px] uppercase tracking-[0.22em] text-[#8f2d24]">Instant Confirmation</span>
+      <h3 class="font-display text-3xl font-medium text-[#161311] mt-1 mb-5">Reserve a Table</h3>
+      <form onsubmit="submitReservation(event)" class="space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Full Name</label>
+            <input id="rv-name" required class="w-full px-3.5 py-2.5 bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Mobile (+91)</label>
+            <input id="rv-phone" required pattern="(\+91[\s-]?)?[6-9]\d{9}" placeholder="9876543210" class="w-full px-3.5 py-2.5 bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Guests</label>
+            <select id="rv-guests" onchange="suggestTables()" class="w-full px-2.5 py-2.5 bg-white rule-all rounded-[2px] outline-none">
+              <option value="1">1 Guest</option><option value="2">2 Guests</option><option value="3">3 Guests</option><option value="4" selected>4 Guests</option>
+              <option value="5">5 Guests</option><option value="6">6 Guests</option><option value="8">8 Guests</option><option value="10">10 Guests</option>
+              <option value="12">12 Guests</option><option value="16">16 Guests</option><option value="20">20 Guests</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Tables</label>
+            <select id="rv-tables" class="w-full px-2.5 py-2.5 bg-white rule-all rounded-[2px] outline-none">
+              <option value="1" selected>1 Table</option><option value="2">2 Tables</option><option value="3">3 Tables</option>
+              <option value="4">4 Tables</option><option value="5">5 Tables</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Date</label>
+            <input id="rv-date" type="date" required class="w-full px-2 py-2.5 bg-white rule-all rounded-[2px] outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Time</label>
+            <select id="rv-slot" class="w-full px-2 py-2.5 bg-white rule-all rounded-[2px] outline-none">
+              <option>12:30 PM</option><option>01:30 PM</option><option>07:00 PM</option><option selected>08:00 PM</option><option>09:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <p id="rv-suggest" class="text-[11px] font-mono-code text-[#8f2d24] -mt-2">Suggested for 4 guests: 1 table (auto-assigned together).</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Seating Area</label>
+            <select id="rv-seating" class="w-full px-3 py-2.5 bg-white rule-all rounded-[2px] outline-none">
+              <option value="Best Available">Best Available</option>
+              <option value="Main Hall">Main Hall</option>
+              <option value="Courtyard">Courtyard</option>
+              <option value="Window">Window Seat</option>
+              <option value="Family Lounge">Family Lounge</option>
+              <option value="Private Dining">Private Dining</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Occasion (Optional)</label>
+            <input id="rv-note" placeholder="Birthday, Anniversary, Jain..." class="w-full px-3.5 py-2.5 bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary w-full mt-2">Confirm Reservation</button>
+      </form>
+      <div id="rv-success" class="hidden mt-5 p-4 bg-[#ede6d9] rule-all rounded-[2px] text-center">
+        <div class="font-mono-code text-xs uppercase tracking-widest text-[#15803d]">Reservation Confirmed</div>
+        <div id="rv-code" class="font-display text-3xl text-[#161311] mt-1"></div>
+        <p class="text-xs text-[#6e645b] mt-1">We look forward to hosting you at Rasika.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    // Hero Motion Reel Controller
+    const slides = [...document.querySelectorAll('.hero-reel-slide')];
+    const dotsWrap = document.getElementById('reel-dots');
+    let reelIdx = 0, reelPaused = false, reelTimer;
+
+    function renderReelDots() {
+      dotsWrap.innerHTML = slides.map((_, i) =>
+        `<button onclick="goReel(${i})" class="h-1 transition-all ${i === reelIdx ? 'w-7 bg-[#e9d5b1]' : 'w-2.5 bg-[#f6f2ea]/35'}" aria-label="Slide ${i + 1}"></button>`
+      ).join('');
+    }
+    function goReel(idx) {
+      slides[reelIdx].classList.remove('active');
+      reelIdx = idx % slides.length;
+      slides[reelIdx].classList.add('active');
+      renderReelDots();
+    }
+    function startReel() {
+      clearInterval(reelTimer);
+      reelTimer = setInterval(() => { if (!reelPaused) goReel(reelIdx + 1); }, 5500);
+    }
+    function toggleReel() {
+      reelPaused = !reelPaused;
+      document.getElementById('hero-reel').classList.toggle('hero-reel-paused', reelPaused);
+      document.getElementById('reel-label').textContent = reelPaused ? 'Play Reel' : 'Pause Reel';
+      document.getElementById('reel-icon').className = reelPaused ? 'ri-play-fill' : 'ri-pause-line';
+    }
+    renderReelDots(); startReel();
+
+    // Broadsheet HTML Menu + Hindi / English Toggle
+    let allItems = [], menuCategories = [], activeCat = 'All', filterBest = false, filterJain = false, lang = localStorage.getItem('rk_lang') || 'en';
+    function toggleLang() {
+      lang = lang === 'en' ? 'hi' : 'en';
+      localStorage.setItem('rk_lang', lang);
+      document.getElementById('lang-btn').textContent = lang === 'hi' ? 'हिं | EN' : 'EN | हिं';
+      renderTabs();
+      renderBroadsheet();
+    }
+
+    async function loadMenu() {
+      const data = await API.get('/api/menu');
+      allItems = data.items || [];
+      menuCategories = ['All', ...(data.categories || [])];
+      renderTabs();
+      renderBroadsheet();
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById('menu-tabs');
+      wrap.innerHTML = menuCategories.map((c) => {
+        const count = c === 'All' ? allItems.length : allItems.filter((i) => i.category === c).length;
+        const active = c === activeCat;
+        return `<button data-cat="${escapeHTML(c)}" onclick="setCat(this.dataset.cat)"
+          class="shrink-0 px-3.5 min-h-[38px] text-xs uppercase tracking-[0.12em] font-semibold transition border-b-2 whitespace-nowrap ${active ? 'border-[#8f2d24] text-[#8f2d24]' : 'border-transparent text-[#6e645b] hover:text-[#161311]'}">
+          ${escapeHTML(catLabel(c, lang))} <span class="opacity-60 font-mono-code">(${count})</span>
+        </button>`;
+      }).join('');
+    }
+    function setCat(c) { activeCat = c; renderTabs(); renderBroadsheet(); }
+    function toggleMenuFilter(kind, btn) {
+      if (kind === 'bestseller') filterBest = !filterBest;
+      if (kind === 'jain') filterJain = !filterJain;
+      const on = (kind === 'bestseller' && filterBest) || (kind === 'jain' && filterJain);
+      btn.classList.toggle('bg-[#161311]', on);
+      btn.classList.toggle('text-[#f6f2ea]', on);
+      renderBroadsheet();
+    }
+    function renderBroadsheet() {
+      const list = allItems.filter((i) => {
+        if (activeCat !== 'All' && i.category !== activeCat) return false;
+        if (filterBest && !i.isBestseller) return false;
+        if (filterJain && !i.jainAvailable) return false;
+        return true;
+      });
+      document.getElementById('menu-count').textContent = list.length;
+      document.getElementById('broadsheet-menu').innerHTML = list.map((i) => `
+        <article class="py-6 rule-b flex items-start gap-4 group">
+          <img src="${escapeHTML(i.img)}" alt="${escapeHTML(i.name)}" loading="lazy" class="w-20 h-20 object-cover rounded-[2px] rule-all shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2 min-w-0">
+                <span class="veg-mark mt-1.5"></span>
+                <h3 class="font-display text-[17px] sm:text-lg font-medium text-[#161311] leading-snug line-clamp-2">${escapeHTML(i.name)}</h3>
+              </div>
+              <span class="font-mono-code text-sm font-semibold text-[#161311] shrink-0 whitespace-nowrap">${formatINR(i.price)}</span>
+            </div>
+            <p class="text-xs text-[#6e645b] mt-1 leading-relaxed line-clamp-2">${escapeHTML(i.desc)}</p>
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono-code uppercase tracking-wider">
+                <span class="hidden sm:inline text-[#8f2d24]">${escapeHTML(catLabel(i.category, lang))}</span>
+                ${i.isBestseller ? '<span class="px-1.5 py-0.5 bg-[#ede6d9] text-[#161311]">Popular</span>' : ''}
+                ${i.jainAvailable ? '<span class="px-1.5 py-0.5 border border-[#15803d]/40 text-[#15803d]">Jain</span>' : ''}
+              </div>
+              <a href="/order?item=${i.id}" class="whitespace-nowrap shrink-0 min-h-[34px] px-2.5 inline-flex items-center text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8f2d24] hover:underline">+ Order</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Reservation Modal
+    function openReserveModal() {
+      const today = new Date().toISOString().split('T')[0];
+      const dt = document.getElementById('rv-date');
+      dt.min = today;
+      if (!dt.value) dt.value = today;
+      document.getElementById('rv-success').classList.add('hidden');
+      document.getElementById('reserve-modal').classList.remove('hidden');
+    }
+    function closeReserveModal() { document.getElementById('reserve-modal').classList.add('hidden'); }
+    function suggestTables() {
+      const g = Number(document.getElementById('rv-guests').value || 4);
+      const rec = Math.min(5, Math.max(1, Math.ceil(g / 4)));
+      document.getElementById('rv-tables').value = String(rec);
+      document.getElementById('rv-suggest').textContent = `Suggested for ${g} guest${g > 1 ? 's' : ''}: ${rec} table${rec > 1 ? 's' : ''} (arranged together by staff).`;
+    }
+    async function submitReservation(e) {
+      e.preventDefault();
+      try {
+        const res = await API.post('/api/reservations', {
+          guestName: document.getElementById('rv-name').value.trim(),
+          guestPhone: document.getElementById('rv-phone').value.trim(),
+          partySize: Number(document.getElementById('rv-guests').value),
+          tablesNeeded: Number(document.getElementById('rv-tables').value),
+          seatingPref: document.getElementById('rv-seating').value,
+          reservationDate: document.getElementById('rv-date').value,
+          timeSlot: document.getElementById('rv-slot').value,
+          occasion: document.getElementById('rv-note').value.trim(),
+        });
+        document.getElementById('rv-code').textContent = res.reservation.reservationCode;
+        document.getElementById('rv-success').classList.remove('hidden');
+        e.target.reset();
+        showToast(`Table reserved: ${res.reservation.reservationCode}`);
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+
+    applyBrandMeta();
+    loadMenu();
+  </script>
+</body>
+</html>

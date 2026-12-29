@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Control Center — Rasika Restaurant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css" />
+  <link rel="stylesheet" href="/css/rasika.css" />
+</head>
+<body class="bg-[#f6f2ea] text-[#2b2520] min-h-screen">
+
+  <header class="no-print sticky top-0 z-40 bg-[#161311] text-[#f6f2ea] px-5 sm:px-8 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <span class="font-display text-2xl" data-brand-name>Rasika</span>
+      <span class="font-mono-code text-[10px] uppercase tracking-[0.2em] px-2.5 py-0.5 bg-[#a8844a] text-[#161311] font-semibold rounded-[2px]">Owner Admin</span>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <a href="/captain" class="px-3 py-1.5 border border-[#f6f2ea]/25 rounded-[2px] hover:bg-[#f6f2ea]/10">Captain POS</a>
+      <a href="/kitchen" class="px-3 py-1.5 border border-[#f6f2ea]/25 rounded-[2px] hover:bg-[#f6f2ea]/10">Kitchen KDS</a>
+      <a href="/display" target="_blank" class="hidden sm:inline-block px-3 py-1.5 border border-[#f6f2ea]/25 rounded-[2px] hover:bg-[#f6f2ea]/10">Pickup TV</a>
+      <a href="/" target="_blank" class="hidden sm:inline-block px-3 py-1.5 border border-[#f6f2ea]/25 rounded-[2px] hover:bg-[#f6f2ea]/10">Live Site</a>
+      <button onclick="logout()" class="px-3 py-1.5 bg-[#8f2d24] rounded-[2px] font-semibold">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-5 sm:px-8 py-8 space-y-6">
+    <!-- KPI Row -->
+    <div class="no-print grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-5"><div class="font-mono-code text-[10px] uppercase tracking-wider text-[#6e645b]">Gross Revenue</div><div id="st-rev" class="font-display text-3xl font-medium mt-1">₹0</div></div>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-5"><div class="font-mono-code text-[10px] uppercase tracking-wider text-[#6e645b]">Total Orders</div><div id="st-ord" class="font-display text-3xl font-medium mt-1">0</div></div>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-5"><div class="font-mono-code text-[10px] uppercase tracking-wider text-[#6e645b]">Active Now</div><div id="st-act" class="font-display text-3xl font-medium text-[#8f2d24] mt-1">0</div></div>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-5"><div class="font-mono-code text-[10px] uppercase tracking-wider text-[#6e645b]">Menu Dishes</div><div id="st-menu" class="font-display text-3xl font-medium mt-1">60</div></div>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-5"><div class="font-mono-code text-[10px] uppercase tracking-wider text-[#6e645b]">Net Cash Drawer</div><div id="st-cash" class="font-display text-3xl font-medium text-[#15803d] mt-1">₹0</div></div>
+    </div>
+
+    <!-- Admin Tabs -->
+    <div class="no-print flex items-center gap-2 overflow-x-auto no-scrollbar rule-b pb-3 text-[11px] font-semibold uppercase tracking-wider">
+      <button onclick="showTab('tables', this)" class="ad-tab shrink-0 px-3.5 py-2 bg-[#161311] text-[#f6f2ea] rounded-[2px]">Floor Plan &amp; QR</button>
+      <button onclick="showTab('orders', this)" class="ad-tab shrink-0 px-3.5 py-2 border border-[#d9cfc0] rounded-[2px]">Orders &amp; CSV</button>
+      <button onclick="showTab('analytics', this)" class="ad-tab shrink-0 px-3.5 py-2 border border-[#d9cfc0] rounded-[2px]">Sales Analytics</button>
+      <button onclick="showTab('menu', this)" class="ad-tab shrink-0 px-3.5 py-2 border border-[#d9cfc0] rounded-[2px]">Menu / Edit / Sold-Out</button>
+      <button onclick="showTab('coupons', this)" class="ad-tab shrink-0 px-3.5 py-2 border border-[#d9cfc0] rounded-[2px]">Coupons</button>
+      <button onclick="showTab('feedback', this)" class="ad-tab shrink-0 px-3.5 py-2 border border-[#d9cfc0] rounded-[2px]">Review Funnel</button>
+      <button onclick="showTab('expenses', this)" class="ad-tab shrink-0 px-3.5 py-2 border border-[#d9cfc0] rounded-[2px]">Expenses &amp; Cash</button>
+      <button onclick="showTab('reservations', this)" class="ad-tab shrink-0 px-3.5 py-2 border border-[#d9cfc0] rounded-[2px]">Reservations</button>
+      <button onclick="showTab('security', this)" class="ad-tab shrink-0 px-3.5 py-2 border border-[#d9cfc0] rounded-[2px]">n8n &amp; Audit</button>
+    </div>
+
+    <!-- TAB: TABLES & SIGNED QR STANDS -->
+    <section id="tab-tables" class="ad-panel space-y-5">
+      <div class="no-print flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-medium">Table Floor Plan &amp; Signed QR Stands</h2>
+          <p class="text-xs text-[#6e645b]">Every table has an HMAC-signed QR code to stop prank orders.</p>
+        </div>
+        <button onclick="window.print()" class="btn-outline !py-2 !px-4 text-xs"><i class="ri-printer-line"></i> Print All QR Stands</button>
+      </div>
+      <div id="tables-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"></div>
+    </section>
+
+    <!-- TAB: ORDERS & CSV GST REPORT -->
+    <section id="tab-orders" class="ad-panel hidden space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-medium">All Orders &amp; GST Receipts</h2>
+          <p class="text-xs text-[#6e645b]">Click <strong>Mark Paid</strong> once you receive cash/UPI, then click <strong>WA Bill</strong> — it opens <em>your own</em> WhatsApp with the receipt pre-filled for your guest's number.</p>
+        </div>
+        <a href="/api/admin/export-csv" class="btn-primary !py-2 !px-4 text-xs inline-flex items-center gap-1.5"><i class="ri-file-excel-2-line"></i> Download GST CSV Report</a>
+      </div>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] overflow-x-auto">
+        <table class="w-full text-left text-xs min-w-[760px]">
+          <thead class="bg-[#ede6d9] font-mono-code uppercase text-[10px] tracking-wider">
+            <tr><th class="p-3">Order</th><th class="p-3">Type / Table</th><th class="p-3">Guest</th><th class="p-3">Items</th><th class="p-3">Total (₹)</th><th class="p-3">Payment</th><th class="p-3">Status</th><th class="p-3">Bill</th></tr>
+          </thead>
+          <tbody id="orders-body" class="divide-y divide-[#d9cfc0]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: SALES ANALYTICS -->
+    <section id="tab-analytics" class="ad-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-6">
+        <h3 class="font-display text-xl font-medium mb-1">Revenue by Kitchen Station (₹)</h3>
+        <p class="text-xs text-[#6e645b] mb-5">Live SQL aggregation across Chaat, Fast Food, Tandoor, Kitchen &amp; Drinks</p>
+        <div id="station-chart" class="h-52 flex items-end justify-between gap-3 pt-4 border-b border-[#d9cfc0]"></div>
+      </div>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-6">
+        <h3 class="font-display text-xl font-medium mb-1">Top-Selling Dishes</h3>
+        <p class="text-xs text-[#6e645b] mb-4">Ranked by total quantity ordered</p>
+        <ul id="top-items-list" class="space-y-2.5 text-xs"></ul>
+      </div>
+    </section>
+
+    <!-- TAB: MENU / EDIT / UPLOAD / SOLD-OUT -->
+    <section id="tab-menu" class="ad-panel hidden space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-medium">60-Item Pure Veg Menu &amp; 1-Tap Sold-Out</h2>
+          <p class="text-xs text-[#6e645b]">Edit any dish, upload real photos (PNG/JPG/WEBP), or mark Sold-Out live across all Table QRs.</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="menu-search" oninput="renderMenuAdmin()" placeholder="Search dish..." class="px-3 py-2 bg-white rule-all rounded-[2px] text-xs outline-none" />
+          <button onclick="openDishModal(null)" class="btn-primary !py-2 !px-4 text-xs">+ Add Dish</button>
+        </div>
+      </div>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] overflow-x-auto max-h-[540px] overflow-y-auto">
+        <table class="w-full text-left text-xs min-w-[700px]">
+          <thead class="bg-[#ede6d9] font-mono-code uppercase text-[10px] tracking-wider sticky top-0">
+            <tr><th class="p-3">Dish</th><th class="p-3">Category</th><th class="p-3">Station</th><th class="p-3">Price (₹)</th><th class="p-3">Live Status</th><th class="p-3 text-right">Actions</th></tr>
+          </thead>
+          <tbody id="menu-body" class="divide-y divide-[#d9cfc0]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: COUPONS -->
+    <section id="tab-coupons" class="ad-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <form onsubmit="createCoupon(event)" class="lg:col-span-4 bg-[#fcfaf6] rule-all rounded-[3px] p-5 space-y-3 text-xs h-fit">
+        <h3 class="font-display text-xl font-medium">Create Offer Coupon</h3>
+        <input id="cp-code" required placeholder="CODE (e.g. DIWALI20)" class="w-full p-2.5 bg-white rule-all rounded-[2px] font-mono-code uppercase" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="cp-type" class="p-2.5 bg-white rule-all rounded-[2px]"><option value="flat">Flat ₹ Off</option><option value="percent">% Off</option></select>
+          <input id="cp-val" type="number" min="1" required placeholder="Value" class="p-2.5 bg-white rule-all rounded-[2px]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cp-min" type="number" min="0" value="299" placeholder="Min Order ₹" class="p-2.5 bg-white rule-all rounded-[2px]" />
+          <input id="cp-max" type="number" min="1" value="200" placeholder="Max Disc ₹" class="p-2.5 bg-white rule-all rounded-[2px]" />
+        </div>
+        <input id="cp-desc" placeholder="Short description" class="w-full p-2.5 bg-white rule-all rounded-[2px]" />
+        <button type="submit" class="btn-primary w-full !py-2.5">Save Coupon</button>
+      </form>
+      <div class="lg:col-span-8 bg-[#fcfaf6] rule-all rounded-[3px] p-5 overflow-x-auto">
+        <h3 class="font-display text-xl font-medium mb-3">Active &amp; Saved Coupons</h3>
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#ede6d9] font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Code</th><th class="p-2.5">Offer</th><th class="p-2.5">Min Order</th><th class="p-2.5">Used</th><th class="p-2.5">Action</th></tr></thead>
+          <tbody id="coupons-body" class="divide-y divide-[#d9cfc0]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: SMART GOOGLE REVIEW FUNNEL -->
+    <section id="tab-feedback" class="ad-panel hidden space-y-4">
+      <div>
+        <h2 class="font-display text-2xl font-medium">Customer Ratings &amp; Private Feedback Alerts</h2>
+        <p class="text-xs text-[#6e645b]">4–5★ guests are directed to Google Reviews. 1–3★ alerts land privately right here so you can resolve issues fast!</p>
+      </div>
+      <div id="feedback-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB: EXPENSES & CASH DRAWER -->
+    <section id="tab-expenses" class="ad-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <form onsubmit="addExpense(event)" class="lg:col-span-4 bg-[#fcfaf6] rule-all rounded-[3px] p-5 space-y-3 text-xs h-fit">
+        <h3 class="font-display text-xl font-medium">Log Daily Expense</h3>
+        <input id="ex-title" required placeholder="e.g. Fresh Paneer 10kg, Milk, Gas" class="w-full p-2.5 bg-white rule-all rounded-[2px]" />
+        <select id="ex-cat" class="w-full p-2.5 bg-white rule-all rounded-[2px]">
+          <option>Ingredients</option><option>Dairy &amp; Mithai</option><option>Gas &amp; Utilities</option><option>Staff Advance</option><option>Packaging</option><option>Other</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="ex-amt" type="number" min="1" required placeholder="Amount (₹)" class="p-2.5 bg-white rule-all rounded-[2px]" />
+          <select id="ex-mode" class="p-2.5 bg-white rule-all rounded-[2px]"><option>Cash</option><option>UPI</option><option>Card</option></select>
+        </div>
+        <button type="submit" class="btn-primary w-full !py-2.5">Log Expense</button>
+      </form>
+      <div class="lg:col-span-8 space-y-4">
+        <div class="grid grid-cols-3 gap-3 text-xs">
+          <div class="bg-[#fcfaf6] rule-all p-4 rounded-[3px]"><div class="text-[#6e645b]">Total Sales</div><div id="ex-sales" class="font-display text-2xl mt-1">₹0</div></div>
+          <div class="bg-[#fcfaf6] rule-all p-4 rounded-[3px]"><div class="text-[#6e645b]">Total Expenses</div><div id="ex-tot" class="font-display text-2xl text-[#8f2d24] mt-1">₹0</div></div>
+          <div class="bg-[#fcfaf6] rule-all p-4 rounded-[3px]"><div class="text-[#6e645b]">Net Profit</div><div id="ex-net" class="font-display text-2xl text-[#15803d] mt-1">₹0</div></div>
+        </div>
+        <div class="bg-[#fcfaf6] rule-all rounded-[3px] overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#ede6d9] font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Item</th><th class="p-2.5">Category</th><th class="p-2.5">Mode</th><th class="p-2.5">Amount</th><th class="p-2.5">Date</th><th class="p-2.5"></th></tr></thead>
+            <tbody id="exp-body" class="divide-y divide-[#d9cfc0]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: RESERVATIONS -->
+    <section id="tab-reservations" class="ad-panel hidden space-y-4">
+      <h2 class="font-display text-2xl font-medium">Table Reservations</h2>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] overflow-x-auto">
+        <table class="w-full text-left text-xs min-w-[640px]">
+          <thead class="bg-[#ede6d9] font-mono-code uppercase text-[10px] tracking-wider"><tr><th class="p-3">Code</th><th class="p-3">Guest</th><th class="p-3">Party</th><th class="p-3">Date &amp; Slot</th><th class="p-3">Note</th><th class="p-3">Status</th></tr></thead>
+          <tbody id="res-body" class="divide-y divide-[#d9cfc0]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: WEBHOOKS & AUDIT -->
+    <section id="tab-security" class="ad-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-5 space-y-4">
+        <div class="flex justify-between items-center">
+          <div><h3 class="font-display text-xl font-medium">n8n / WhatsApp Webhooks</h3><p class="text-xs text-[#6e645b]" id="integ-status">Loading...</p></div>
+          <button onclick="sendTestWebhook()" class="btn-outline !py-1.5 !px-3 text-[11px]">Test Ping</button>
+        </div>
+        <ul id="wh-logs" class="space-y-2 text-xs max-h-72 overflow-y-auto"></ul>
+      </div>
+      <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-5 space-y-4">
+        <div><h3 class="font-display text-xl font-medium">Anti-Pilferage Audit Log</h3><p class="text-xs text-[#6e645b]">Logins, invalid QR scans, bill edits, sold-out toggles &amp; expenses.</p></div>
+        <ul id="audit-logs" class="space-y-2 text-xs max-h-72 overflow-y-auto"></ul>
+      </div>
+      <form onsubmit="changeAdminPassword(event)" class="lg:col-span-2 bg-[#fcfaf6] rule-all rounded-[3px] p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs">
+        <div class="md:col-span-4">
+          <h3 class="font-display text-xl font-medium">Change Owner Password</h3>
+          <p class="text-xs text-[#6e645b]">Updates your scrypt password hash &amp; revokes all older login sessions immediately.</p>
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono-code uppercase text-[#6e645b] mb-1">Current Password</label>
+          <input id="pw-cur" type="password" required class="w-full p-2.5 bg-white rule-all rounded-[2px]" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono-code uppercase text-[#6e645b] mb-1 whitespace-nowrap">New Password (8+, A-Z &amp; 0-9)</label>
+          <input id="pw-new" type="password" minlength="8" required class="w-full p-2.5 bg-white rule-all rounded-[2px]" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono-code uppercase text-[#6e645b] mb-1 whitespace-nowrap">Confirm New Password</label>
+          <input id="pw-cfm" type="password" minlength="8" required class="w-full p-2.5 bg-white rule-all rounded-[2px]" />
+        </div>
+        <button type="submit" class="btn-primary !py-2.5 w-full whitespace-nowrap">Update Password</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT DISH MODAL WITH REAL PHOTO UPLOAD -->
+  <div id="dish-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="document.getElementById('dish-modal').classList.add('hidden')" class="absolute inset-0 bg-[#161311]/70"></div>
+    <form onsubmit="saveDish(event)" class="relative bg-[#fcfaf6] rule-all rounded-[4px] max-w-md w-full p-6 space-y-3 text-xs max-h-[92vh] overflow-y-auto">
+      <h3 id="dm-title" class="font-display text-2xl font-medium mb-1">Add Pure Veg Dish</h3>
+      <input type="hidden" id="dm-id" />
+      <input type="hidden" id="dm-img" />
+      <input id="dm-name" required placeholder="Dish Name" class="w-full p-2.5 bg-white rule-all rounded-[2px]" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="dm-cat" class="p-2.5 bg-white rule-all rounded-[2px]">
+          <option>Delhi Chaat</option><option>Fast Food</option><option>Tandoor Starters</option><option>Main Course</option><option>Indian Breads</option><option>Biryani &amp; Rice</option><option>Royal Thalis</option><option>Mithai &amp; Desserts</option><option>Drinks</option>
+        </select>
+        <select id="dm-station" class="p-2.5 bg-white rule-all rounded-[2px]">
+          <option>Kitchen</option><option>Tandoor</option><option>Chaat</option><option>Fast Food</option><option>Drinks</option>
+        </select>
+      </div>
+      <input id="dm-price" type="number" min="10" required placeholder="Price (₹ INR)" class="w-full p-2.5 bg-white rule-all rounded-[2px]" />
+      <textarea id="dm-desc" rows="2" required placeholder="Short appetizing description..." class="w-full p-2.5 bg-white rule-all rounded-[2px]"></textarea>
+      <div>
+        <label class="block text-[10px] font-mono-code uppercase text-[#6e645b] mb-1">Upload Dish Photo (PNG / JPG / WEBP, max 2 MB)</label>
+        <input id="dm-file" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs" />
+      </div>
+      <div class="flex gap-4">
+        <label><input id="dm-jain" type="checkbox" checked class="accent-[#15803d]" /> Jain Option</label>
+        <label><input id="dm-best" type="checkbox" class="accent-[#8f2d24]" /> Bestseller</label>
+      </div>
+      <button type="submit" class="btn-primary w-full">Save Dish</button>
+    </form>
+  </div>
+
+  <!-- Printable GST Invoice Modal -->
+  <div id="inv-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="document.getElementById('inv-modal').classList.add('hidden')" class="no-print absolute inset-0 bg-[#161311]/70"></div>
+    <div id="inv-content" class="relative bg-white rule-all max-w-sm w-full p-6 font-mono-code text-xs space-y-3 shadow-2xl"></div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    let allMenu = [], allOrders = [], brandMeta = { name: 'Rasika', upiId: '' };
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.ad-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.ad-tab').forEach((b) => { b.classList.remove('bg-[#161311]', 'text-[#f6f2ea]'); b.classList.add('border', 'border-[#d9cfc0]'); });
+      btn.classList.add('bg-[#161311]', 'text-[#f6f2ea]');
+      btn.classList.remove('border-[#d9cfc0]');
+    }
+
+    async function loadAll() {
+      try {
+        const [st, tbl, ord, mnu, res, wh, aud, cp, fb, exp, br] = await Promise.all([
+          API.get('/api/admin/stats'),
+          API.get('/api/tables'),
+          API.get('/api/orders'),
+          API.get('/api/menu?includeAll=1'),
+          API.get('/api/reservations'),
+          API.get('/api/admin/webhook-logs'),
+          API.get('/api/admin/audit-logs'),
+          API.get('/api/coupons'),
+          API.get('/api/feedback'),
+          API.get('/api/expenses'),
+          API.get('/api/config/brand').catch(() => ({ name: 'Rasika', upiId: '' })),
+        ]);
+        brandMeta = br || brandMeta;
+        document.getElementById('st-rev').textContent = formatINR(st.stats.revenueInr);
+        document.getElementById('st-ord').textContent = st.stats.totalOrders;
+        document.getElementById('st-act').textContent = st.stats.activeOrders;
+        document.getElementById('st-menu').textContent = st.stats.menuTotal;
+        document.getElementById('st-cash').textContent = formatINR(exp.summary.cashInDrawer);
+        document.getElementById('integ-status').textContent = `DB: ${st.integrations.database.toUpperCase()} · Razorpay: ${st.integrations.razorpayConfigured ? 'Configured' : 'Pending Keys'} · n8n: ${st.integrations.n8nConfigured ? 'Connected' : 'Local Queue'}`;
+
+        // Tables & Signed QR
+        document.getElementById('tables-grid').innerHTML = tbl.tables.map((t) => {
+          const badge = t.status === 'bill_requested' ? 'bg-[#8f2d24] text-white' : t.status === 'occupied' ? 'bg-[#a8844a] text-[#161311]' : 'bg-[#ede6d9] text-[#15803d]';
+          return `<div class="print-card bg-[#fcfaf6] rule-all rounded-[3px] p-4 flex flex-col items-center text-center">
+            <div class="w-full flex justify-between items-center mb-2"><span class="font-mono-code font-bold text-sm">${escapeHTML(t.tableCode)}</span><span class="no-print font-mono-code text-[9px] uppercase px-2 py-0.5 rounded-[2px] ${badge}">${escapeHTML(t.status.replace('_',' '))}</span></div>
+            <img src="${t.qrDataUrl}" alt="QR ${escapeHTML(t.tableCode)}" class="w-36 h-36 rule-all rounded-[2px] mb-2" />
+            <div class="font-display text-base font-medium">Scan to Order</div>
+            <div class="text-[10px] text-[#6e645b]">${escapeHTML(t.section)} · ${t.capacity} seats</div>
+            ${t.runningTotal > 0 ? `<div class="no-print font-mono-code text-xs font-bold text-[#8f2d24] mt-2">Bill: ${formatINR(t.runningTotal)}</div>` : ''}
+              <div class="no-print w-full flex flex-col gap-1.5 mt-3">
+                <div class="flex gap-1.5">
+                  <a href="${escapeHTML(t.qrUrl)}" target="_blank" class="flex-1 py-1.5 border border-[#2b2520] text-[10px] font-semibold uppercase rounded-[2px]">Test QR</a>
+                  ${t.status !== 'available' ? `<button onclick="openCombinedBill('${t.tableCode}')" class="flex-1 py-1.5 bg-[#8f2d24] text-white text-[10px] font-semibold uppercase rounded-[2px]">Combined Bill</button>` : ''}
+                </div>
+                ${t.status !== 'available' ? `<button onclick="clearTable('${t.tableCode}')" class="w-full py-1.5 bg-[#15803d] text-white text-[10px] font-semibold uppercase rounded-[2px]">Settle Table</button>` : ''}
+              </div>
+          </div>`;
+        }).join('');
+
+        // Orders
+        allOrders = ord.orders || [];
+        document.getElementById('orders-body').innerHTML = allOrders.map((o) => `
+          <tr>
+            <td class="p-3 font-mono-code font-semibold whitespace-nowrap">${escapeHTML(o.orderCode)}<div class="text-[10px] text-[#6e645b]">#${o.tokenNumber}</div></td>
+            <td class="p-3">${escapeHTML(o.orderType.replace('_',' '))}${o.tableCode ? ' · ' + escapeHTML(o.tableCode) : ''}</td>
+            <td class="p-3">${escapeHTML(o.customerName)}<div class="text-[10px] text-[#6e645b]">${escapeHTML(o.customerPhone)}</div></td>
+            <td class="p-3 max-w-[200px] truncate">${o.items.map((i) => `${escapeHTML(i.name)}×${i.quantity}`).join(', ')}</td>
+            <td class="p-3 font-mono-code font-bold">${formatINR(o.total)}${o.discount ? `<div class="text-[9px] text-[#15803d]">-${formatINR(o.discount)}</div>` : ''}</td>
+            <td class="p-3 font-mono-code text-[10px] uppercase">
+              <div>${escapeHTML(o.paymentMethod)}</div>
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded-[2px] font-bold ${o.paymentStatus==='paid' ? 'bg-[#f1f8f3] text-[#15803d]' : 'bg-[#fef3c7] text-[#92400e]'}">${escapeHTML(o.paymentStatus)}</span>
+            </td>
+            <td class="p-3"><select onchange="changeOrderStatus(${o.id}, this.value)" class="px-2 py-1 bg-white rule-all rounded-[2px] text-[11px] font-semibold">${['confirmed','preparing','ready','served','completed','cancelled'].map((s) => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+            <td class="p-3 whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                ${o.paymentStatus !== 'paid' ? `<button onclick="markOrderPaid(${o.id}, 'paid')" class="px-2 py-1 bg-[#15803d] text-white rounded-[2px] text-[10px] font-semibold uppercase" title="Mark Paid after cash/UPI received">Mark Paid</button>` : ''}
+                <button onclick="waSeparateBill(${o.id})" class="px-2 py-1 border border-[#15803d] text-[#15803d] rounded-[2px] text-[10px] font-semibold uppercase" title="Send Bill from your WhatsApp number (privacy-safe)"><i class="ri-whatsapp-line"></i> WA Bill</button>
+                <button onclick="printInvoice(${o.id})" class="text-[#8f2d24] underline font-semibold text-[10px]">GST</button>
+                ${o.paymentStatus !== 'paid' ? `<button onclick="sendPayLink('${escapeHTML(o.orderCode)}', '${escapeHTML(o.customerPhone)}', ${o.total})" class="px-2 py-1 bg-[#a8844a] text-[#161311] rounded-[2px] text-[10px] font-semibold uppercase" title="Create Razorpay UPI/Card payment link">Pay Link</button>` : ''}
+              </div>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="8" class="p-6 text-center text-[#6e645b]">No orders yet.</td></tr>';
+
+        // Analytics
+        const stArr = st.byStation || [];
+        const maxRev = Math.max(...stArr.map((x) => x.revenue), 1);
+        document.getElementById('station-chart').innerHTML = stArr.length
+          ? stArr.map((x) => `<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"><span class="font-mono-code text-[10px] font-bold">${formatINR(x.revenue)}</span><div class="w-full bg-[#8f2d24] rounded-t-[2px]" style="height:${Math.max(12, Math.round((x.revenue/maxRev)*100))}%"></div><span class="font-mono-code text-[10px] pb-1">${escapeHTML(x.station)}</span></div>`).join('')
+          : '<p class="text-xs text-[#6e645b] m-auto">Place orders to see live station revenue chart.</p>';
+        document.getElementById('top-items-list').innerHTML = (st.topItems || []).map((i, idx) =>
+          `<li class="flex justify-between items-center p-2.5 bg-white rule-all rounded-[2px]"><span><strong>#${idx+1}</strong> ${escapeHTML(i.name)}</span><span class="font-mono-code font-bold text-[#8f2d24]">${i.qty} sold · ${formatINR(i.revenue)}</span></li>`
+        ).join('') || '<li class="text-[#6e645b]">No dish sales recorded yet.</li>';
+
+        // Menu
+        allMenu = mnu.items || [];
+        renderMenuAdmin();
+
+        // Coupons
+        document.getElementById('coupons-body').innerHTML = (cp.coupons || []).map((c) => `
+          <tr>
+            <td class="p-2.5 font-mono-code font-bold text-[#8f2d24]">${escapeHTML(c.code)}</td>
+            <td class="p-2.5">${c.type === 'flat' ? formatINR(c.value) + ' off' : c.value + '% off'}</td>
+            <td class="p-2.5 font-mono-code">${formatINR(c.min_order_inr)}</td>
+            <td class="p-2.5 font-mono-code">${c.usage_count}×</td>
+            <td class="p-2.5 flex gap-2"><button onclick="toggleCoupon(${c.id},${!c.is_active})" class="px-2 py-0.5 rounded-[2px] ${c.is_active?'bg-[#15803d] text-white':'bg-[#d9cfc0]'}">${c.is_active?'Active':'Off'}</button><button onclick="delCoupon(${c.id})" class="text-[#8f2d24]">Delete</button></td>
+          </tr>`).join('');
+
+        // Feedback
+        document.getElementById('feedback-list').innerHTML = (fb.feedback || []).map((f) => `
+          <div class="bg-[#fcfaf6] rule-all rounded-[3px] p-4 flex justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2"><span class="text-[#c9a96e]">${'★'.repeat(f.rating)}</span><span class="font-mono-code text-[10px] uppercase px-1.5 py-0.5 ${f.routed_to==='google'?'bg-[#f1f8f3] text-[#15803d]':'bg-[#f8e6e4] text-[#8f2d24]'}">${f.routed_to==='google'?'Sent to Google':'Private Alert'}</span></div>
+              <p class="text-xs mt-1.5">${escapeHTML(f.comment || '(No comment)')}</p>
+              <div class="text-[10px] text-[#6e645b] mt-1 font-mono-code">${escapeHTML(f.order_code || '')} · ${escapeHTML(f.guest_name || 'Guest')}</div>
+            </div>
+            ${f.routed_to==='private' && f.status==='open' ? `<button onclick="resolveFeedback(${f.id})" class="self-start px-3 py-1 bg-[#161311] text-white text-[10px] uppercase rounded-[2px]">Resolve</button>` : `<span class="text-[10px] text-[#15803d] font-mono-code uppercase">${escapeHTML(f.status)}</span>`}
+          </div>`).join('') || '<p class="text-xs text-[#6e645b]">No customer ratings yet — guests see the 1–5★ funnel on /track/:orderCode!</p>';
+
+        // Expenses
+        document.getElementById('ex-sales').textContent = formatINR(exp.summary.totalSales);
+        document.getElementById('ex-tot').textContent = formatINR(exp.summary.totalExpenses);
+        document.getElementById('ex-net').textContent = formatINR(exp.summary.netProfit);
+        document.getElementById('exp-body').innerHTML = (exp.expenses || []).map((e) => `
+          <tr><td class="p-2.5 font-semibold">${escapeHTML(e.title)}</td><td class="p-2.5">${escapeHTML(e.category)}</td><td class="p-2.5 font-mono-code">${escapeHTML(e.payment_mode)}</td><td class="p-2.5 font-mono-code font-bold text-[#8f2d24]">${formatINR(e.amount_inr)}</td><td class="p-2.5 font-mono-code">${escapeHTML(e.expense_date)}</td><td class="p-2.5"><button onclick="delExpense(${e.id})" class="text-[#8f2d24]">×</button></td></tr>`
+        ).join('') || '<tr><td colspan="6" class="p-4 text-center text-[#6e645b]">No expenses logged yet.</td></tr>';
+
+        // Reservations & Logs
+        document.getElementById('res-body').innerHTML = (res.reservations || []).map((r) => `
+          <tr><td class="p-3 font-mono-code font-semibold whitespace-nowrap">${escapeHTML(r.reservation_code)}</td><td class="p-3">${escapeHTML(r.guest_name)}<div class="text-[10px] text-[#6e645b]">${escapeHTML(r.guest_phone)}</div></td><td class="p-3">${r.party_size} guests · <strong>${r.tables_needed || 1} table${(r.tables_needed || 1) > 1 ? 's' : ''}</strong><div class="text-[10px] text-[#6e645b]">${escapeHTML(r.seating_pref || 'Best Available')}</div></td><td class="p-3 font-mono-code whitespace-nowrap">${escapeHTML(r.reservation_date)} · ${escapeHTML(r.time_slot)}</td><td class="p-3 text-[#6e645b]">${escapeHTML(r.occasion || '—')}</td><td class="p-3"><select onchange="changeResStatus(${r.id}, this.value)" class="px-2 py-1 bg-white rule-all rounded-[2px] text-[11px] font-semibold uppercase">${['confirmed','seated','completed','cancelled'].map((s) => `<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-[#6e645b]">No reservations yet.</td></tr>';
+
+        document.getElementById('wh-logs').innerHTML = (wh.logs || []).map((l) => `<li class="p-2.5 bg-white rule-all rounded-[2px] flex justify-between gap-2"><div><strong class="font-mono-code text-[#8f2d24]">${escapeHTML(l.eventType)}</strong> · ${escapeHTML(l.status)}</div><span class="font-mono-code text-[10px] text-[#6e645b]">${escapeHTML((l.createdAt || '').slice(11, 19))}</span></li>`).join('') || '<li class="text-[#6e645b]">No webhook events yet.</li>';
+        document.getElementById('audit-logs').innerHTML = (aud.logs || []).map((l) => `<li class="p-2.5 bg-white rule-all rounded-[2px] flex justify-between gap-2"><div><strong class="font-mono-code">${escapeHTML(l.action)}</strong> · ${escapeHTML(l.actorEmail || 'guest')} ${l.entityId ? '(' + escapeHTML(l.entityId) + ')' : ''}</div><span class="font-mono-code text-[10px] text-[#6e645b]">${escapeHTML((l.createdAt || '').slice(11, 19))}</span></li>`).join('');
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) window.location.href = '/staff-login?next=/admin';
+        else showToast(err.message, 'err');
+      }
+    }
+
+    function renderMenuAdmin() {
+      const q = (document.getElementById('menu-search').value || '').toLowerCase();
+      document.getElementById('menu-body').innerHTML = allMenu.filter((m) => m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q)).map((m) => `
+        <tr>
+          <td class="p-3 flex items-center gap-2.5"><img src="${escapeHTML(m.img)}" class="w-10 h-10 object-cover rule-all rounded-[2px]" /><span class="font-semibold">${escapeHTML(m.name)}</span></td>
+          <td class="p-3 text-[#6e645b]">${escapeHTML(m.category)}</td>
+          <td class="p-3 font-mono-code">${escapeHTML(m.station)}</td>
+          <td class="p-3 font-mono-code font-bold">${formatINR(m.price)}</td>
+          <td class="p-3"><button onclick="toggleDish(${m.id}, ${!m.isAvailable})" class="px-3 py-1 rounded-[2px] font-mono-code text-[10px] uppercase font-bold ${m.isAvailable ? 'bg-[#15803d] text-white' : 'bg-[#8f2d24] text-white'}">${m.isAvailable ? 'In Stock' : 'Sold Out'}</button></td>
+          <td class="p-3 text-right whitespace-nowrap"><button onclick="openDishModal(${m.id})" class="text-[#161311] font-semibold underline mr-3">Edit</button><button onclick="delDish(${m.id})" class="text-[#8f2d24] hover:underline font-semibold">Delete</button></td>
+        </tr>`).join('');
+    }
+
+    function openDishModal(id) {
+      const m = id ? allMenu.find((x) => x.id === id) : null;
+      document.getElementById('dm-title').textContent = m ? 'Edit Dish & Upload Photo' : 'Add Pure Veg Dish';
+      document.getElementById('dm-id').value = m ? m.id : '';
+      document.getElementById('dm-img').value = m ? m.img : '/images/hero-feast.jpg';
+      document.getElementById('dm-name').value = m ? m.name : '';
+      document.getElementById('dm-cat').value = m ? m.category : 'Delhi Chaat';
+      document.getElementById('dm-station').value = m ? m.station : 'Kitchen';
+      document.getElementById('dm-price').value = m ? m.price : '';
+      document.getElementById('dm-desc').value = m ? m.desc : '';
+      document.getElementById('dm-jain').checked = m ? m.jainAvailable : true;
+      document.getElementById('dm-best').checked = m ? m.isBestseller : false;
+      document.getElementById('dm-file').value = '';
+      document.getElementById('dish-modal').classList.remove('hidden');
+    }
+    async function saveDish(e) {
+      e.preventDefault();
+      try {
+        let img = document.getElementById('dm-img').value || '/images/hero-feast.jpg';
+        const f = document.getElementById('dm-file').files?.[0];
+        if (f) {
+          const fd = new FormData();
+          fd.append('image', f);
+          const up = await API.upload('/api/menu/upload-image', fd);
+          img = up.imageUrl;
+        }
+        const body = {
+          name: document.getElementById('dm-name').value.trim(),
+          category: document.getElementById('dm-cat').value,
+          station: document.getElementById('dm-station').value,
+          price: Number(document.getElementById('dm-price').value),
+          desc: document.getElementById('dm-desc').value.trim(),
+          img,
+          jainAvailable: document.getElementById('dm-jain').checked,
+          isBestseller: document.getElementById('dm-best').checked,
+        };
+        const id = document.getElementById('dm-id').value;
+        if (id) await API.patch(`/api/menu/${id}`, body);
+        else await API.post('/api/menu', body);
+        document.getElementById('dish-modal').classList.add('hidden');
+        showToast(id ? 'Dish updated live!' : 'New dish added live!');
+        loadAll();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    async function toggleDish(id, isAvailable) { await API.patch(`/api/menu/${id}/availability`, { isAvailable }); showToast(isAvailable ? 'In Stock across all QRs' : 'Sold Out across all QRs'); loadAll(); }
+    async function clearTable(code) { await API.post(`/api/tables/${code}/clear`, {}); showToast(`Table ${code} settled`); loadAll(); }
+    async function changeOrderStatus(id, status) { await API.patch(`/api/orders/${id}/status`, { status }); showToast(`Order marked ${status}`); loadAll(); }
+    async function markOrderPaid(id, paymentStatus) {
+      try {
+        await API.patch(`/api/orders/${id}/payment`, { paymentStatus });
+        showToast('Payment marked PAID! Now click WA Bill to send receipt.');
+        loadAll();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+    async function changeResStatus(id, status) {
+      try {
+        await API.patch(`/api/reservations/${id}/status`, { status });
+        showToast(`Reservation marked ${status}`);
+        loadAll();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+    async function delDish(id) { if (!confirm('Delete this dish?')) return; await API.del(`/api/menu/${id}`); loadAll(); }
+    async function createCoupon(e) { e.preventDefault(); try { await API.post('/api/coupons', { code: document.getElementById('cp-code').value, type: document.getElementById('cp-type').value, value: Number(document.getElementById('cp-val').value), minOrder: Number(document.getElementById('cp-min').value), maxDiscount: Number(document.getElementById('cp-max').value), description: document.getElementById('cp-desc').value }); e.target.reset(); showToast('Coupon created'); loadAll(); } catch (err) { showToast(err.message, 'err'); } }
+    async function toggleCoupon(id, isActive) { await API.patch(`/api/coupons/${id}/toggle`, { isActive }); loadAll(); }
+    async function delCoupon(id) { await API.del(`/api/coupons/${id}`); loadAll(); }
+    async function resolveFeedback(id) { await API.patch(`/api/feedback/${id}/resolve`, {}); showToast('Feedback marked resolved'); loadAll(); }
+    async function addExpense(e) { e.preventDefault(); try { await API.post('/api/expenses', { title: document.getElementById('ex-title').value, category: document.getElementById('ex-cat').value, amount: Number(document.getElementById('ex-amt').value), paymentMode: document.getElementById('ex-mode').value }); e.target.reset(); showToast('Expense logged'); loadAll(); } catch (err) { showToast(err.message, 'err'); } }
+    async function delExpense(id) { await API.del(`/api/expenses/${id}`); loadAll(); }
+    async function sendTestWebhook() { const r = await API.post('/api/admin/test-webhook', {}); showToast(r.result.delivered ? 'Webhook sent!' : 'Logged locally (add N8N_WEBHOOK_URL in .env)'); loadAll(); }
+    async function sendPayLink(orderCode, rawPhone, total) {
+      try {
+        const res = await API.post('/api/payments/payment-link', { orderCode });
+        const link = res.shortUrl;
+        try { await navigator.clipboard.writeText(link); } catch (_) {}
+        const phone = String(rawPhone || '').replace(/\D/g, '').slice(-10);
+        const msg = res.configured
+          ? `*Rasika — Payment Link*\nOrder: ${orderCode}\nAmount Due: ₹${total}\nPay securely via UPI / Card: ${link}`
+          : `*Rasika — Order Update*\nOrder: ${orderCode}\nAmount Due: ₹${total}\nTrack / Pay: ${link}`;
+        if (phone.length === 10) {
+          window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        }
+        showToast(res.configured ? 'Razorpay Pay Link created & copied!' : 'Fallback link copied (add Razorpay keys in .env for live UPI)');
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+    async function changeAdminPassword(e) {
+      e.preventDefault();
+      const cur = document.getElementById('pw-cur').value;
+      const nw = document.getElementById('pw-new').value;
+      const cfm = document.getElementById('pw-cfm').value;
+      if (nw !== cfm) return showToast('New passwords do not match.', 'err');
+      try {
+        await API.post('/api/admin/change-password', { currentPassword: cur, newPassword: nw });
+        e.target.reset();
+        showToast('Owner password updated! Old sessions revoked.');
+        loadAll();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+    function waSeparateBill(id) {
+      const o = allOrders.find((x) => x.id === id);
+      if (!o) return;
+      const phone = String(o.customerPhone || '').replace(/\D/g, '').slice(-10);
+      if (phone.length !== 10) return showToast('Valid 10-digit phone missing', 'err');
+      const halfGst = (o.gst / 2).toFixed(2);
+      // Privacy-first: NO customer name and NO phone number inside the bill text!
+      const isPaid = o.paymentStatus === 'paid';
+      const upiLine = !isPaid && brandMeta.upiId ? [`UPI ID: ${brandMeta.upiId}`] : [];
+      const lines = [
+        `*${brandMeta.name || 'Rasika'} — ${isPaid ? 'Paid Tax Receipt' : 'Order Bill'}*`,
+        `Order: ${o.orderCode} (Token #${o.tokenNumber})`,
+        o.tableCode ? `Table: ${o.tableCode}` : `Type: ${o.orderType.toUpperCase()}`,
+        `-------------------------`,
+        ...o.items.map((i) => `${i.quantity}x ${i.name} — ₹${i.lineTotal}`),
+        `-------------------------`,
+        `Subtotal: ₹${o.subtotal + o.addonTotal}`,
+        ...(o.discount ? [`Discount: -₹${o.discount}`] : []),
+        `CGST (2.5%): ₹${halfGst}`,
+        `SGST (2.5%): ₹${halfGst}`,
+        ...(o.packaging ? [`Packaging: ₹${o.packaging}`] : []),
+        ...(o.tip ? [`Tip: ₹${o.tip}`] : []),
+        `*Total Amount: ₹${o.total}*`,
+        `Payment Status: ${isPaid ? 'PAID ✅' : 'PENDING'}`,
+        ...upiLine,
+        `Live Status: ${window.location.origin}/track/${o.orderCode}`,
+      ];
+      window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    }
+
+    async function openCombinedBill(code) {
+      try {
+        const data = await API.get(`/api/tables/${encodeURIComponent(code)}/combined-bill`);
+        const b = data.bill;
+        // Privacy-safe WhatsApp text: ZERO guest names & ZERO phone numbers!
+        const waText = [
+          `*Rasika — Combined Table Bill (${b.tableCode})*`,
+          `Rounds: ${b.roundCount}`,
+          `-------------------------`,
+          ...b.rounds.flatMap((r) => [
+            `Round ${r.round} (${r.orderCode} · ${r.paymentStatus.toUpperCase()}):`,
+            ...r.items.map((i) => `  ${i.quantity}x ${i.name} — ₹${i.lineTotal}`),
+            `  Round Total: ₹${r.roundTotal}`,
+          ]),
+          `-------------------------`,
+          `Subtotal: ₹${b.subtotal}`,
+          ...(b.discount ? [`Discount: -₹${b.discount}`] : []),
+          `CGST (2.5%): ₹${b.cgst}`,
+          `SGST (2.5%): ₹${b.sgst}`,
+          ...(b.tip ? [`Tip: ₹${b.tip}`] : []),
+          `*Combined Total: ₹${b.combinedTotal}*`,
+          `Paid: ₹${b.paidTotal} | Balance Due: ₹${b.dueTotal}`,
+        ].join('\n');
+
+        const waBtns = (data.recipients || []).map((r, i) =>
+          `<a href="https://wa.me/${encodeURIComponent(r.phone)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener" class="block w-full text-center py-1.5 bg-[#15803d] text-white text-[11px] font-semibold rounded-[2px]"><i class="ri-whatsapp-line"></i> Send Combined to Order ${escapeHTML(r.orderCode)} (Guest ${i + 1})</a>`
+        ).join('');
+
+        document.getElementById('inv-content').innerHTML = `
+          <div class="text-center border-b border-dashed border-[#161311] pb-3">
+            <div class="font-display text-2xl">Rasika</div>
+            <div class="text-[10px]">Combined Table Tax Invoice · Table ${escapeHTML(b.tableCode)}</div>
+            <div class="text-[10px]">GSTIN: 07AABCR1234F1Z5</div>
+          </div>
+          <div class="text-[11px] space-y-2 border-b border-dashed border-[#161311] pb-2 max-h-56 overflow-y-auto">
+            ${b.rounds.map((r) => `
+              <div>
+                <div class="font-bold flex justify-between"><span>Round ${r.round} (${escapeHTML(r.orderCode)})</span><span>${escapeHTML(r.paymentStatus.toUpperCase())}</span></div>
+                ${r.items.map((i) => `<div class="flex justify-between pl-2"><span>${i.quantity}× ${escapeHTML(i.name)}</span><span>${formatINR(i.lineTotal)}</span></div>`).join('')}
+              </div>`).join('')}
+          </div>
+          <div class="space-y-0.5 text-[11px]">
+            <div class="flex justify-between"><span>Subtotal</span><span>${formatINR(b.subtotal)}</span></div>
+            ${b.discount ? `<div class="flex justify-between text-[#15803d]"><span>Discount</span><span>-${formatINR(b.discount)}</span></div>` : ''}
+            <div class="flex justify-between"><span>CGST (2.5%)</span><span>₹${b.cgst}</span></div>
+            <div class="flex justify-between"><span>SGST (2.5%)</span><span>₹${b.sgst}</span></div>
+            ${b.tip ? `<div class="flex justify-between"><span>Tip</span><span>${formatINR(b.tip)}</span></div>` : ''}
+            <div class="flex justify-between font-bold text-sm pt-1 border-t border-[#161311]"><span>COMBINED TOTAL</span><span>${formatINR(b.combinedTotal)}</span></div>
+            <div class="flex justify-between text-[11px] pt-1"><span>Paid: ${formatINR(b.paidTotal)}</span><span class="font-bold text-[#8f2d24]">Due: ${formatINR(b.dueTotal)}</span></div>
+          </div>
+          <div class="no-print space-y-1.5 pt-2">
+            <button onclick="window.print()" class="btn-primary w-full !py-2">Print Hard-Copy Combined Bill</button>
+            ${waBtns}
+            <button onclick="sendAutoCombined('${escapeHTML(b.tableCode)}')" class="w-full py-1.5 border border-[#8f2d24] text-[#8f2d24] text-[10px] font-semibold uppercase rounded-[2px]">Auto-Send All via n8n Webhook</button>
+            <button onclick="document.getElementById('inv-modal').classList.add('hidden')" class="btn-outline w-full !py-1.5">Close</button>
+          </div>`;
+        document.getElementById('inv-modal').classList.remove('hidden');
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+
+    async function sendAutoCombined(code) {
+      try {
+        const res = await API.post(`/api/tables/${encodeURIComponent(code)}/send-combined-bill`, {});
+        showToast(`Queued privacy-safe combined bill for ${res.deliveries.length} order(s)`);
+        loadAll();
+      } catch (err) { showToast(err.message, 'err'); }
+    }
+
+    function printInvoice(id) {
+      const o = allOrders.find((x) => x.id === id);
+      if (!o) return;
+      const halfGst = (o.gst / 2).toFixed(2);
+      document.getElementById('inv-content').innerHTML = `
+        <div class="text-center border-b border-dashed border-[#161311] pb-3"><div class="font-display text-2xl">Rasika</div><div class="text-[10px]">Pure Veg Kitchen, Chaat &amp; Mithai</div><div class="text-[10px]">GSTIN: 07AABCR1234F1Z5</div></div>
+        <div class="text-[11px] space-y-0.5"><div>Order: <strong>${escapeHTML(o.orderCode)}</strong> (#${o.tokenNumber})</div><div>Guest: ${escapeHTML(o.customerName)} · ${escapeHTML(o.customerPhone)}</div></div>
+        <div class="border-t border-b border-dashed border-[#161311] py-2 space-y-1">${o.items.map((i) => `<div class="flex justify-between"><span>${i.quantity}× ${escapeHTML(i.name)}</span><span>${formatINR(i.lineTotal)}</span></div>`).join('')}</div>
+        <div class="space-y-0.5">
+          <div class="flex justify-between"><span>Subtotal</span><span>${formatINR(o.subtotal + o.addonTotal)}</span></div>
+          ${o.discount ? `<div class="flex justify-between text-[#15803d]"><span>Coupon (${escapeHTML(o.couponCode)})</span><span>-${formatINR(o.discount)}</span></div>` : ''}
+          <div class="flex justify-between"><span>CGST (2.5%)</span><span>₹${halfGst}</span></div>
+          <div class="flex justify-between"><span>SGST (2.5%)</span><span>₹${halfGst}</span></div>
+          ${o.packaging ? `<div class="flex justify-between"><span>Packaging</span><span>${formatINR(o.packaging)}</span></div>` : ''}
+          ${o.tip ? `<div class="flex justify-between"><span>Tip</span><span>${formatINR(o.tip)}</span></div>` : ''}
+          <div class="flex justify-between font-bold text-sm pt-1 border-t border-[#161311]"><span>TOTAL</span><span>${formatINR(o.total)}</span></div>
+        </div>
+        <div class="no-print flex gap-2 pt-3"><button onclick="window.print()" class="btn-primary flex-1 !py-2">Print GST Bill</button><button onclick="document.getElementById('inv-modal').classList.add('hidden')" class="btn-outline !py-2 !px-3">Close</button></div>`;
+      document.getElementById('inv-modal').classList.remove('hidden');
+    }
+    async function logout() { await API.post('/api/auth/logout', {}); window.location.href = '/staff-login'; }
+
+    const sse = new EventSource('/api/events?channel=admin');
+    sse.addEventListener('order.created', () => { showToast('New order arrived!'); loadAll(); });
+    sse.addEventListener('order.updated', loadAll);
+    sse.addEventListener('table.updated', loadAll);
+    sse.addEventListener('reservation.created', () => { showToast('New reservation!'); loadAll(); });
+    sse.addEventListener('feedback.alert', () => { showToast('Private feedback alert received!', 'err'); loadAll(); });
+
+    applyBrandMeta();
+    loadAll();
+  </script>
+</body>
+</html>

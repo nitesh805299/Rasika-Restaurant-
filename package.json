@@ -1,0 +1,27 @@
+{
+  "name": "rasika-restaurant",
+  "version": "1.0.0",
+  "description": "Rasika — Pure Veg Heritage Dining, Delhi Chaat & Fast Food QR Ordering, Live KDS, Reservations, Razorpay & n8n Automation",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "pg": "^8.16.3",
+    "qrcode": "^1.5.4",
+    "zod": "4.6.7"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

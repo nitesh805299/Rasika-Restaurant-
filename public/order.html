@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Online &amp; Table QR Menu — Rasika Pure Veg</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css" />
+  <link rel="stylesheet" href="/css/rasika.css" />
+</head>
+<body class="bg-[#f6f2ea] pb-28">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#f6f2ea]/95 backdrop-blur-md rule-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-1.5 text-[#161311] shrink-0 whitespace-nowrap">
+        <i class="ri-arrow-left-line text-lg"></i>
+        <span class="font-display text-xl sm:text-2xl font-semibold" data-brand-name>Rasika</span>
+      </a>
+
+      <div id="table-pill" class="hidden font-mono-code text-[10px] sm:text-[11px] uppercase tracking-wider px-2.5 py-1 bg-[#161311] text-[#f6f2ea] rounded-[2px] flex items-center gap-1 whitespace-nowrap truncate max-w-[140px] sm:max-w-none">
+        <i class="ri-qr-code-line text-[#c9a96e] shrink-0"></i>
+        <span id="table-pill-text" class="truncate">TABLE</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="o-lang-btn" onclick="toggleLang()" class="whitespace-nowrap shrink-0 font-mono-code text-[10px] font-semibold px-2 min-h-[34px] border border-[#d9cfc0] rounded-[2px]">EN | हिं</button>
+        <button onclick="openBillDrawer()" id="running-bill-btn" class="hidden whitespace-nowrap shrink-0 text-[10px] sm:text-xs font-mono-code uppercase tracking-wider px-2.5 min-h-[34px] border border-[#8f2d24] text-[#8f2d24] rounded-[2px]">
+          <span class="sm:hidden">Bill</span><span class="hidden sm:inline">Running Bill</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Order Type Toggle + Search (stacked cleanly on mobile so search is FULL WIDTH!) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="grid grid-cols-3 sm:inline-flex w-full sm:w-auto border border-[#d9cfc0] rounded-[2px] bg-[#fcfaf6] p-0.5 text-[11px] sm:text-xs font-semibold">
+        <button data-mode="dine_in" onclick="setMode('dine_in')" class="mode-tab px-2 sm:px-3 min-h-[34px] rounded-[2px] whitespace-nowrap">Dine-In QR</button>
+        <button data-mode="takeaway" onclick="setMode('takeaway')" class="mode-tab px-2 sm:px-3 min-h-[34px] rounded-[2px] whitespace-nowrap">Takeaway</button>
+        <button data-mode="delivery" onclick="setMode('delivery')" class="mode-tab px-2 sm:px-3 min-h-[34px] rounded-[2px] whitespace-nowrap">Delivery</button>
+      </div>
+      <div class="relative w-full sm:max-w-xs">
+        <i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-[#6e645b] text-sm"></i>
+        <input id="q-search" type="text" oninput="renderItems()" placeholder="Search chaat, paneer, burger, mithai..." class="w-full pl-9 pr-3 min-h-[38px] text-xs bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+    <!-- Category Strip -->
+    <div id="cat-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 rule-b"></div>
+
+    <!-- Quick Dietary Chips -->
+    <div class="flex flex-wrap items-center gap-2 mb-6 text-xs">
+      <span class="inline-flex items-center gap-1.5 px-2.5 min-h-[34px] bg-white rule-all rounded-[2px] text-[#15803d] font-semibold"><span class="veg-mark"></span> Pure Veg</span>
+      <button onclick="toggleFilter('jain', this)" class="px-3 min-h-[34px] bg-white rule-all rounded-[2px] font-semibold text-[#2b2520]">Jain</button>
+      <button onclick="toggleFilter('best', this)" class="px-3 min-h-[34px] bg-white rule-all rounded-[2px] font-semibold text-[#2b2520]">★ Bestsellers</button>
+      <button id="geo-btn" onclick="verifyGeo()" class="hidden sm:ml-auto px-3 min-h-[34px] border border-[#a8844a] text-[#6e5225] bg-[#fcfaf6] rounded-[2px] font-mono-code text-[10px] uppercase whitespace-nowrap">
+        <i class="ri-map-pin-line"></i> Verify Location
+      </button>
+    </div>
+
+    <!-- Dish Grid -->
+    <div id="order-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </main>
+
+  <!-- Sticky Bottom Cart Pill (Gymkhana / Petpooja Inspired) -->
+  <div id="sticky-cart" class="hidden fixed bottom-4 inset-x-4 z-40 max-w-2xl mx-auto">
+    <button onclick="openCheckout()" class="w-full bg-[#161311] text-[#f6f2ea] px-5 py-4 rounded-[3px] shadow-2xl flex items-center justify-between gap-4 border border-[#a8844a]/40 hover:bg-[#221d1a] transition">
+      <div class="flex items-center gap-3">
+        <span id="sc-count" class="font-mono-code text-xs px-2 py-0.5 bg-[#8f2d24] rounded-[2px]">0</span>
+        <span class="font-mono-code text-sm font-semibold" id="sc-total">₹0</span>
+      </div>
+      <span class="text-xs font-semibold uppercase tracking-[0.14em] flex items-center gap-1.5">
+        Review &amp; Place Order <i class="ri-arrow-right-line"></i>
+      </span>
+    </button>
+  </div>
+
+  <!-- ================= SWEETGREEN-STYLE DISH CUSTOMIZATION SHEET ================= -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="closeCustom()" class="absolute inset-0 bg-[#161311]/70 backdrop-blur-sm"></div>
+    <div class="relative bg-[#fcfaf6] w-full sm:max-w-lg rounded-t-[6px] sm:rounded-[4px] rule-all shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div id="custom-body" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5"></div>
+      <div class="p-4 bg-[#f6f2ea] rule-t flex items-center justify-between gap-3">
+        <div class="inline-flex items-center rule-all bg-white rounded-[2px]">
+          <button onclick="adjCustomQty(-1)" class="px-3.5 py-2 font-bold text-lg">−</button>
+          <span id="cust-qty" class="font-mono-code text-sm font-semibold w-8 text-center">1</span>
+          <button onclick="adjCustomQty(1)" class="px-3.5 py-2 font-bold text-lg">+</button>
+        </div>
+        <button onclick="commitCustomToCart()" id="cust-add-btn" class="btn-primary flex-1 !py-3">Add · ₹0</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CHECKOUT & PAYMENT DRAWER ================= -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="closeCheckout()" class="absolute inset-0 bg-[#161311]/70 backdrop-blur-sm"></div>
+    <div class="relative bg-[#fcfaf6] w-full sm:max-w-lg rounded-t-[6px] sm:rounded-[4px] rule-all shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="sticky top-0 z-10 bg-[#fcfaf6] flex items-center justify-between rule-b px-5 py-3.5 shrink-0">
+        <div>
+          <span class="font-mono-code text-[10px] uppercase tracking-[0.2em] text-[#8f2d24]" id="co-mode-label">Order Summary</span>
+          <h3 class="font-display text-2xl font-medium text-[#161311]">Review &amp; Pay</h3>
+        </div>
+        <button onclick="closeCheckout()" class="w-10 h-10 flex items-center justify-center text-2xl text-[#6e645b] hover:text-[#161311]"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+
+      <div id="co-items" class="space-y-3"></div>
+
+      <!-- CART UPSELL STRIP ("Pairs well with...") -->
+      <div id="upsell-wrap" class="hidden space-y-2">
+        <div class="font-mono-code text-[10px] uppercase tracking-[0.2em] text-[#8f2d24]">Pairs Well With Your Order</div>
+        <div id="upsell-strip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- COUPON CODE BOX -->
+      <div class="space-y-1.5">
+        <div class="flex gap-2">
+          <input id="co-coupon" placeholder="Promo code (e.g. WELCOME100)" class="flex-1 px-3 min-h-[40px] bg-white rule-all rounded-[2px] text-xs font-mono-code uppercase outline-none focus:border-[#8f2d24]" />
+          <button type="button" onclick="applyCoupon()" class="px-4 py-2 border border-[#161311] text-xs font-semibold uppercase rounded-[2px] hover:bg-[#161311] hover:text-white transition">Apply</button>
+        </div>
+        <div id="co-coupon-msg" class="hidden text-[11px] font-semibold"></div>
+        <div id="coupon-hints" class="flex flex-wrap gap-1.5 text-[10px] font-mono-code"></div>
+      </div>
+
+      <!-- OPTIONAL TIP (stacked cleanly on mobile for large tap targets!) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <span class="font-mono-code text-[10px] uppercase tracking-wider text-[#6e645b]">Staff Tip (Optional)</span>
+        <div class="grid grid-cols-4 sm:flex gap-1.5">
+          <button type="button" onclick="setTip(0)" class="tip-btn px-2.5 min-h-[38px] border border-[#d9cfc0] rounded-[2px] bg-[#161311] text-white font-semibold">₹0</button>
+          <button type="button" onclick="setTip(20)" class="tip-btn px-2.5 min-h-[38px] border border-[#d9cfc0] rounded-[2px] bg-white font-semibold">₹20</button>
+          <button type="button" onclick="setTip(50)" class="tip-btn px-2.5 min-h-[38px] border border-[#d9cfc0] rounded-[2px] bg-white font-semibold">₹50</button>
+          <button type="button" onclick="setTip(100)" class="tip-btn px-2.5 min-h-[38px] border border-[#d9cfc0] rounded-[2px] bg-white font-semibold">₹100</button>
+        </div>
+      </div>
+
+      <div class="bg-[#ede6d9] p-4 rounded-[2px] text-xs space-y-1.5 font-mono-code">
+        <div class="flex justify-between"><span>Subtotal (incl. add-ons)</span><span id="co-sub">₹0</span></div>
+        <div id="co-disc-row" class="hidden flex justify-between text-[#15803d] font-bold"><span>Coupon Discount</span><span id="co-disc">-₹0</span></div>
+        <div class="flex justify-between"><span>Restaurant GST (5%)</span><span id="co-gst">₹0</span></div>
+        <div class="flex justify-between" id="co-pack-row"><span>Eco Packaging</span><span id="co-pack">₹0</span></div>
+        <div id="co-tip-row" class="hidden flex justify-between"><span>Staff Tip</span><span id="co-tip">₹0</span></div>
+        <div class="flex justify-between text-sm font-bold text-[#161311] pt-2 border-t border-[#d9cfc0]"><span>Grand Total</span><span id="co-grand">₹0</span></div>
+      </div>
+
+      <form onsubmit="submitOrder(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <input id="co-name" required placeholder="Your Name" class="px-3.5 py-2.5 bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]" />
+          <input id="co-phone" required pattern="(\+91[\s-]?)?[6-9]\d{9}" placeholder="10-digit Mobile" class="px-3.5 py-2.5 bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]" />
+        </div>
+        <input id="co-table" placeholder="Table Code (e.g. T07)" class="hidden w-full px-3.5 py-2.5 bg-white rule-all rounded-[2px] font-mono-code uppercase outline-none focus:border-[#8f2d24]" />
+        <textarea id="co-addr" rows="2" placeholder="Full delivery address & landmark" class="hidden w-full px-3.5 py-2.5 bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]"></textarea>
+
+        <div class="space-y-2 pt-1">
+          <div class="font-mono-code text-[10px] uppercase tracking-[0.18em] text-[#6e645b]">Payment Method</div>
+          <label id="opt-razorpay" class="hidden flex items-center gap-2 p-3 bg-white rule-all rounded-[2px] cursor-pointer text-xs font-semibold">
+            <input type="radio" name="pay" value="RAZORPAY" class="accent-[#8f2d24]" /> Razorpay (UPI / Card / Netbanking)
+          </label>
+          <label class="flex items-center gap-2 p-3 bg-white rule-all rounded-[2px] cursor-pointer text-xs font-semibold">
+            <input type="radio" name="pay" value="COUNTER" checked class="accent-[#8f2d24]" /> Pay at Counter / Cash on Delivery
+          </label>
+          <label id="opt-upi-test" class="flex items-center gap-2 p-3 bg-white rule-all rounded-[2px] cursor-pointer text-xs font-semibold">
+            <input type="radio" name="pay" value="UPI_TEST" class="accent-[#8f2d24]" /> Instant UPI (Test Mode — until Razorpay keys added)
+          </label>
+        </div>
+
+        <button id="co-submit" type="submit" class="btn-primary w-full !py-3.5 mt-2">Confirm Order · <span id="co-btn-amt">₹0</span></button>
+      </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MULTI-ROUND RUNNING TABLE BILL MODAL ================= -->
+  <div id="bill-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="document.getElementById('bill-modal').classList.add('hidden')" class="absolute inset-0 bg-[#161311]/70"></div>
+    <div class="relative bg-[#fcfaf6] rule-all rounded-[4px] max-w-md w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <button onclick="document.getElementById('bill-modal').classList.add('hidden')" class="absolute right-4 top-4 text-xl"><i class="ri-close-line"></i></button>
+      <span class="font-mono-code text-[10px] uppercase tracking-[0.2em] text-[#8f2d24]">Running Table Bill</span>
+      <h3 class="font-display text-2xl font-medium mb-4" id="bill-title">Table</h3>
+      <div id="bill-body" class="space-y-3 text-xs"></div>
+      <div class="mt-4 pt-3 rule-t flex justify-between font-mono-code text-sm font-bold">
+        <span>Combined Total</span><span id="bill-total">₹0</span>
+      </div>
+      <!-- BILL SPLIT CALCULATOR -->
+      <div class="mt-3 p-3 bg-[#ede6d9] rounded-[2px] text-xs flex items-center justify-between gap-2">
+        <span class="font-semibold">Split bill equally:</span>
+        <div class="flex items-center gap-1">
+          <button onclick="splitBill(2)" class="px-2 py-0.5 bg-white rule-all rounded-[2px]">÷2</button>
+          <button onclick="splitBill(3)" class="px-2 py-0.5 bg-white rule-all rounded-[2px]">÷3</button>
+          <button onclick="splitBill(4)" class="px-2 py-0.5 bg-white rule-all rounded-[2px]">÷4</button>
+          <button onclick="splitBill(6)" class="px-2 py-0.5 bg-white rule-all rounded-[2px]">÷6</button>
+        </div>
+        <span id="bill-split-out" class="font-mono-code font-bold text-[#8f2d24]"></span>
+      </div>
+      <button onclick="requestBill()" class="btn-primary w-full mt-4 !py-2.5">Request Bill at Table</button>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const pathMatch = window.location.pathname.match(/^\/t\/([A-Za-z0-9]+)/);
+    let tableCode = pathMatch ? pathMatch[1].toUpperCase() : (params.get('table') || '').toUpperCase();
+    let tableSig = params.get('sig') || '';
+    let orderMode = tableCode ? 'dine_in' : (params.get('mode') || 'takeaway');
+    let menu = [], cats = [], activeCat = params.get('cat') || 'All', fJain = false, fBest = false;
+    let cart = []; // { menuItemId, name, unitPrice, spiceLevel, isJain, addonIds, addons, prepNote, quantity }
+    let customItem = null, customQty = 1, geoLoc = null, payConfig = { razorpayEnabled: false };
+    let lang = localStorage.getItem('rk_lang') || 'en';
+    let appliedCoupon = null, couponDiscount = 0, tipAmount = 0, activeCoupons = [], lastCombinedTotal = 0;
+    let checkoutIdemKey = null;
+    function newIdemKey() {
+      return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `idem-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'hi' : 'en';
+      localStorage.setItem('rk_lang', lang);
+      document.getElementById('o-lang-btn').textContent = lang === 'hi' ? 'हिं | EN' : 'EN | हिं';
+      renderCats();
+    }
+    function setTip(val) {
+      tipAmount = val;
+      document.querySelectorAll('.tip-btn').forEach((b) => {
+        const on = b.textContent === `₹${val}`;
+        b.classList.toggle('bg-[#161311]', on);
+        b.classList.toggle('text-white', on);
+        b.classList.toggle('bg-white', !on);
+      });
+      updateTotals();
+    }
+    function splitBill(n) {
+      document.getElementById('bill-split-out').textContent = lastCombinedTotal > 0 ? `${formatINR(Math.ceil(lastCombinedTotal / n))}/person` : '';
+    }
+
+    function setMode(m) {
+      orderMode = m;
+      document.querySelectorAll('.mode-tab').forEach((b) => {
+        const on = b.dataset.mode === m;
+        b.classList.toggle('bg-[#161311]', on);
+        b.classList.toggle('text-[#f6f2ea]', on);
+      });
+      document.getElementById('geo-btn').classList.toggle('hidden', m !== 'dine_in');
+      document.getElementById('co-table').classList.toggle('hidden', m !== 'dine_in');
+      document.getElementById('co-addr').classList.toggle('hidden', m !== 'delivery');
+      document.getElementById('co-pack-row').classList.toggle('hidden', m === 'dine_in');
+      if (tableCode) document.getElementById('co-table').value = tableCode;
+      updateTotals();
+    }
+
+    async function verifyTableIfPresent() {
+      if (!tableCode) return;
+      const pill = document.getElementById('table-pill');
+      const txt = document.getElementById('table-pill-text');
+      pill.classList.remove('hidden');
+      document.getElementById('running-bill-btn').classList.remove('hidden');
+      try {
+        const v = await API.get(`/api/tables/verify/${encodeURIComponent(tableCode)}?sig=${encodeURIComponent(tableSig)}`);
+        txt.textContent = v.sigValid ? `${v.table.table_code} · VERIFIED QR` : `${v.table.table_code} · ${v.table.section}`;
+      } catch {
+        txt.textContent = `${tableCode}`;
+      }
+    }
+
+    function verifyGeo() {
+      if (!navigator.geolocation) return showToast('Geolocation not supported', 'err');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          geoLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          document.getElementById('geo-btn').innerHTML = '<i class="ri-checkbox-circle-fill text-[#15803d]"></i> Location Verified';
+          showToast('Location captured for table check');
+        },
+        () => showToast('Location permission skipped — proceed with table QR', 'err')
+      );
+    }
+
+    async function loadData() {
+      const [mRes, pRes, cRes] = await Promise.all([API.get('/api/menu'), API.get('/api/payments/config'), API.get('/api/coupons/active').catch(() => ({ coupons: [] }))]);
+      menu = mRes.items || [];
+      cats = ['All', ...(mRes.categories || [])];
+      payConfig = pRes;
+      activeCoupons = cRes.coupons || [];
+      document.getElementById('coupon-hints').innerHTML = activeCoupons.map((c) =>
+        `<button type="button" onclick="document.getElementById('co-coupon').value='${escapeHTML(c.code)}';applyCoupon();" class="px-2 py-0.5 bg-[#f1f8f3] border border-[#15803d]/30 text-[#15803d] rounded-[2px]">${escapeHTML(c.code)} · ${escapeHTML(c.description || '')}</button>`
+      ).join('');
+      if (payConfig.razorpayEnabled) {
+        document.getElementById('opt-razorpay').classList.remove('hidden');
+        document.getElementById('opt-upi-test').classList.add('hidden');
+        document.querySelector('input[value="RAZORPAY"]').checked = true;
+      } else if (!payConfig.demoUpiEnabled) {
+        document.getElementById('opt-upi-test').classList.add('hidden');
+      }
+      renderCats();
+      renderItems();
+      const autoItem = Number(params.get('item'));
+      if (autoItem) openCustom(autoItem);
+    }
+
+    function renderCats() {
+      document.getElementById('cat-strip').innerHTML = cats.map((c) => {
+        const on = c === activeCat;
+        return `<button data-cat="${escapeHTML(c)}" onclick="activeCat=this.dataset.cat;renderCats();renderItems();"
+          class="shrink-0 px-3.5 min-h-[38px] text-xs font-semibold uppercase tracking-wider rounded-[2px] border whitespace-nowrap ${on ? 'bg-[#8f2d24] text-white border-[#8f2d24]' : 'bg-white text-[#2b2520] border-[#d9cfc0]'}">${escapeHTML(catLabel(c, lang))}</button>`;
+      }).join('');
+    }
+    function toggleFilter(k, btn) {
+      if (k === 'jain') fJain = !fJain;
+      if (k === 'best') fBest = !fBest;
+      const on = (k === 'jain' && fJain) || (k === 'best' && fBest);
+      btn.classList.toggle('bg-[#161311]', on); btn.classList.toggle('text-[#f6f2ea]', on);
+      renderItems();
+    }
+
+    function renderItems() {
+      const q = document.getElementById('q-search').value.trim().toLowerCase();
+      const list = menu.filter((i) => {
+        if (activeCat !== 'All' && i.category !== activeCat) return false;
+        if (fJain && !i.jainAvailable) return false;
+        if (fBest && !i.isBestseller) return false;
+        if (q && !`${i.name} ${i.category} ${i.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('order-grid').innerHTML = list.map((i) => `
+        <article class="bg-[#fcfaf6] rule-all rounded-[3px] p-4 flex gap-3.5 hover:border-[#8f2d24] transition">
+          <div class="flex-1 min-w-0 flex flex-col">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="veg-mark"></span>
+              ${i.isBestseller ? '<span class="font-mono-code text-[9px] uppercase px-1.5 py-0.5 bg-[#ede6d9] text-[#8f2d24]">Bestseller</span>' : ''}
+              ${i.jainAvailable ? '<span class="font-mono-code text-[9px] uppercase text-[#15803d]">Jain</span>' : ''}
+            </div>
+            <h3 class="font-display text-lg font-medium text-[#161311] leading-tight">${escapeHTML(i.name)}</h3>
+            <p class="font-mono-code text-sm font-semibold text-[#161311] mt-1">${formatINR(i.price)}</p>
+            <p class="text-[11px] text-[#6e645b] mt-1.5 line-clamp-2 flex-1">${escapeHTML(i.desc)}</p>
+            <button onclick="openCustom(${i.id})" class="mt-3 self-start px-4 min-h-[38px] text-[11px] font-bold uppercase tracking-wider border border-[#8f2d24] text-[#8f2d24] hover:bg-[#8f2d24] hover:text-white rounded-[2px] transition whitespace-nowrap">
+              + Customize &amp; Add
+            </button>
+          </div>
+          <img src="${escapeHTML(i.img)}" alt="${escapeHTML(i.name)}" loading="lazy" class="w-24 h-24 object-cover rounded-[2px] rule-all shrink-0 self-center" />
+        </article>`).join('');
+    }
+
+    // Sweetgreen-style Customization Sheet
+    function openCustom(id) {
+      customItem = menu.find((m) => m.id === id);
+      if (!customItem) return;
+      customQty = 1;
+      document.getElementById('cust-qty').textContent = '1';
+      const modsHtml = (customItem.modifiers || []).map((m) => `
+        <label class="flex items-center justify-between p-3 bg-white rule-all rounded-[2px] cursor-pointer text-xs">
+          <span class="flex items-center gap-2"><input type="checkbox" data-mod-id="${escapeHTML(m.id)}" data-mod-name="${escapeHTML(m.name)}" data-mod-price="${m.price}" onchange="recalcCustom()" class="cust-mod accent-[#8f2d24]" /> ${escapeHTML(m.name)}</span>
+          <span class="font-mono-code font-semibold text-[#6e645b]">${m.price > 0 ? `+${formatINR(m.price)}` : 'Free'}</span>
+        </label>`).join('');
+      document.getElementById('custom-body').innerHTML = `
+        <div class="relative">
+          <img src="${escapeHTML(customItem.img)}" alt="${escapeHTML(customItem.name)}" class="w-full h-44 object-cover rounded-[2px] rule-all" />
+          <button onclick="closeCustom()" class="absolute right-2 top-2 w-10 h-10 bg-[#161311]/85 text-white rounded-[2px] flex items-center justify-center"><i class="ri-close-line text-xl"></i></button>
+        </div>
+        <div>
+          <div class="flex items-center gap-2"><span class="veg-mark"></span><span class="font-mono-code text-[10px] uppercase tracking-widest text-[#8f2d24]">${escapeHTML(customItem.category)} · ${customItem.prepMinutes} min</span></div>
+          <h3 class="font-display text-2xl font-medium text-[#161311] mt-1">${escapeHTML(customItem.name)}</h3>
+          <p class="text-xs text-[#6e645b] mt-1 leading-relaxed">${escapeHTML(customItem.desc)}</p>
+        </div>
+        <div>
+          <div class="font-mono-code text-[10px] uppercase tracking-widest text-[#6e645b] mb-2">Spice Level</div>
+          <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+            <label class="p-2.5 bg-white rule-all rounded-[2px] text-center cursor-pointer"><input type="radio" name="spice" value="Mild" class="accent-[#8f2d24] mr-1">Mild</label>
+            <label class="p-2.5 bg-white rule-all rounded-[2px] text-center cursor-pointer"><input type="radio" name="spice" value="Medium" checked class="accent-[#8f2d24] mr-1">Medium</label>
+            <label class="p-2.5 bg-white rule-all rounded-[2px] text-center cursor-pointer"><input type="radio" name="spice" value="Spicy" class="accent-[#8f2d24] mr-1">Spicy</label>
+          </div>
+        </div>
+        ${customItem.jainAvailable ? `
+        <label class="flex items-center justify-between p-3 bg-[#f1f8f3] border border-[#15803d]/30 rounded-[2px] cursor-pointer text-xs font-semibold text-[#15803d]">
+          <span>Make it Jain (No Onion / No Garlic)</span>
+          <input id="cust-jain" type="checkbox" class="accent-[#15803d] w-4 h-4" />
+        </label>` : ''}
+        ${modsHtml ? `<div><div class="font-mono-code text-[10px] uppercase tracking-widest text-[#6e645b] mb-2">Add-ons &amp; Extras</div><div class="space-y-2">${modsHtml}</div></div>` : ''}
+        <div>
+          <div class="font-mono-code text-[10px] uppercase tracking-widest text-[#6e645b] mb-1">Special Cooking Note</div>
+          <input id="cust-note" maxlength="100" placeholder="e.g. Less oil, extra crispy, less ice..." class="w-full px-3 py-2 bg-white rule-all rounded-[2px] text-xs outline-none focus:border-[#8f2d24]" />
+        </div>`;
+      recalcCustom();
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+    function closeCustom() { document.getElementById('custom-modal').classList.add('hidden'); }
+    function adjCustomQty(d) { customQty = Math.max(1, Math.min(20, customQty + d)); document.getElementById('cust-qty').textContent = customQty; recalcCustom(); }
+    function recalcCustom() {
+      if (!customItem) return;
+      const addSum = [...document.querySelectorAll('.cust-mod:checked')].reduce((s, el) => s + Number(el.dataset.modPrice || 0), 0);
+      document.getElementById('cust-add-btn').textContent = `Add · ${formatINR((customItem.price + addSum) * customQty)}`;
+    }
+    function commitCustomToCart() {
+      const checked = [...document.querySelectorAll('.cust-mod:checked')];
+      const spice = document.querySelector('input[name="spice"]:checked')?.value || 'Medium';
+      const isJain = Boolean(document.getElementById('cust-jain')?.checked);
+      const prepNote = (document.getElementById('cust-note')?.value || '').trim();
+      cart.push({
+        menuItemId: customItem.id,
+        name: customItem.name,
+        unitPrice: customItem.price,
+        spiceLevel: spice,
+        isJain,
+        addonIds: checked.map((c) => c.dataset.modId),
+        addons: checked.map((c) => ({ name: c.dataset.modName, price: Number(c.dataset.modPrice) })),
+        prepNote,
+        quantity: customQty,
+      });
+      closeCustom();
+      checkoutIdemKey = newIdemKey();
+      updateTotals();
+      showToast(`${customItem.name} added to order`);
+    }
+
+    function computeTotals() {
+      const sub = cart.reduce((s, i) => s + (i.unitPrice + i.addons.reduce((a, b) => a + b.price, 0)) * i.quantity, 0);
+      const disc = Math.min(couponDiscount, sub);
+      const taxable = Math.max(0, sub - disc);
+      const gst = Math.round(taxable * 0.05);
+      const pack = orderMode === 'dine_in' || sub === 0 ? 0 : 25;
+      const tip = sub === 0 ? 0 : tipAmount;
+      return { sub, disc, gst, pack, tip, total: taxable + gst + pack + tip };
+    }
+    function updateTotals() {
+      const cnt = cart.reduce((s, i) => s + i.quantity, 0);
+      const t = computeTotals();
+      document.getElementById('sticky-cart').classList.toggle('hidden', cnt === 0);
+      document.getElementById('sc-count').textContent = cnt;
+      document.getElementById('sc-total').textContent = formatINR(t.total);
+      document.getElementById('co-sub').textContent = formatINR(t.sub);
+      document.getElementById('co-disc-row').classList.toggle('hidden', t.disc <= 0);
+      document.getElementById('co-disc').textContent = `-${formatINR(t.disc)}`;
+      document.getElementById('co-gst').textContent = formatINR(t.gst);
+      document.getElementById('co-pack').textContent = formatINR(t.pack);
+      document.getElementById('co-tip-row').classList.toggle('hidden', t.tip <= 0);
+      document.getElementById('co-tip').textContent = formatINR(t.tip);
+      document.getElementById('co-grand').textContent = formatINR(t.total);
+      document.getElementById('co-btn-amt').textContent = formatINR(t.total);
+    }
+    async function applyCoupon() {
+      const code = document.getElementById('co-coupon').value.trim().toUpperCase();
+      const msg = document.getElementById('co-coupon-msg');
+      if (!code) return;
+      const { sub } = computeTotals();
+      try {
+        const res = await API.post('/api/coupons/validate', { code, subtotal: sub });
+        appliedCoupon = res.code;
+        couponDiscount = res.discount;
+        msg.textContent = `Applied ${res.code}: Saved ${formatINR(res.discount)}!`;
+        msg.className = 'text-[11px] font-semibold text-[#15803d]';
+      } catch (err) {
+        appliedCoupon = null; couponDiscount = 0;
+        msg.textContent = err.message;
+        msg.className = 'text-[11px] font-semibold text-[#8f2d24]';
+      }
+      msg.classList.remove('hidden');
+      updateTotals();
+    }
+    function renderUpsells() {
+      const inCart = new Set(cart.map((c) => c.menuItemId));
+      const picks = menu.filter((m) => !inCart.has(m.id) && (m.category === 'Drinks' || m.category === 'Mithai & Desserts' || m.category === 'Indian Breads')).slice(0, 4);
+      const wrap = document.getElementById('upsell-wrap');
+      if (!picks.length) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      document.getElementById('upsell-strip').innerHTML = picks.map((p) => `
+        <button type="button" onclick="quickUpsell(${p.id})" class="shrink-0 w-36 p-2 bg-white rule-all hover:border-[#8f2d24] rounded-[2px] text-left transition">
+          <img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.name)}" class="w-full h-16 object-cover rounded-[2px] mb-1.5" />
+          <div class="text-[11px] font-semibold truncate">${escapeHTML(p.name)}</div>
+          <div class="font-mono-code text-[10px] font-bold text-[#8f2d24]">+ ${formatINR(p.price)}</div>
+        </button>`).join('');
+    }
+    function quickUpsell(id) {
+      const item = menu.find((m) => m.id === id);
+      if (!item) return;
+      cart.push({ menuItemId: item.id, name: item.name, unitPrice: item.price, spiceLevel: 'Medium', isJain: false, addonIds: [], addons: [], prepNote: '', quantity: 1 });
+      showToast(`Added ${item.name}`);
+      openCheckout();
+    }
+
+    function openCheckout() {
+      document.getElementById('co-mode-label').textContent = orderMode.replace('_', ' ').toUpperCase();
+      document.getElementById('co-items').innerHTML = cart.map((c, idx) => `
+        <div class="flex items-start justify-between gap-2 pb-2.5 rule-b text-xs">
+          <div>
+            <div class="font-semibold text-[#161311]">${escapeHTML(c.name)} × ${c.quantity}</div>
+            <div class="text-[#6e645b]">${c.spiceLevel}${c.isJain ? ' · Jain' : ''}${c.addons.length ? ' · ' + c.addons.map((a) => escapeHTML(a.name)).join(', ') : ''}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono-code font-semibold">${formatINR((c.unitPrice + c.addons.reduce((a, b) => a + b.price, 0)) * c.quantity)}</span>
+            <button onclick="cart.splice(${idx},1);updateTotals();cart.length?openCheckout():closeCheckout();" class="text-[#8f2d24]"><i class="ri-delete-bin-line"></i></button>
+          </div>
+        </div>`).join('');
+      renderUpsells();
+      updateTotals();
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+    function closeCheckout() { document.getElementById('checkout-modal').classList.add('hidden'); }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById('co-submit');
+      btn.disabled = true;
+      try {
+        const payMethod = document.querySelector('input[name="pay"]:checked').value;
+        const payload = {
+          orderType: orderMode,
+          tableCode: orderMode === 'dine_in' ? (document.getElementById('co-table').value.trim() || tableCode) : null,
+          tableSig: orderMode === 'dine_in' ? (tableSig || null) : null,
+          customerName: document.getElementById('co-name').value.trim(),
+          customerPhone: document.getElementById('co-phone').value.trim(),
+          deliveryAddress: orderMode === 'delivery' ? document.getElementById('co-addr').value.trim() : null,
+          paymentMethod: payMethod,
+          idempotencyKey: checkoutIdemKey || (checkoutIdemKey = newIdemKey()),
+          couponCode: appliedCoupon,
+          tipInr: tipAmount,
+          geo: geoLoc,
+          items: cart.map(({ menuItemId, quantity, spiceLevel, isJain, addonIds, prepNote }) => ({ menuItemId, quantity, spiceLevel, isJain, addonIds, prepNote })),
+        };
+        const res = await API.post('/api/orders', payload);
+        checkoutIdemKey = null;
+        const order = res.order;
+
+        if (payMethod === 'RAZORPAY' && payConfig.razorpayEnabled) {
+          const rz = await API.post('/api/payments/create-order', { orderCode: order.orderCode });
+          const rzp = new Razorpay({
+            key: rz.keyId,
+            amount: rz.amount,
+            currency: 'INR',
+            name: 'Rasika Pure Veg',
+            description: `Order ${order.orderCode}`,
+            order_id: rz.razorpayOrderId,
+            prefill: { name: payload.customerName, contact: payload.customerPhone },
+            theme: { color: '#8f2d24' },
+            handler: async (response) => {
+              await API.post('/api/payments/verify', { orderCode: order.orderCode, ...response });
+              window.location.href = `/track/${order.orderCode}`;
+            },
+          });
+          rzp.open();
+          return;
+        }
+        window.location.href = `/track/${order.orderCode}`;
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function openBillDrawer() {
+      if (!tableCode) return;
+      const data = await API.get(`/api/orders/table-bill/${encodeURIComponent(tableCode)}`);
+      document.getElementById('bill-title').textContent = `Table ${tableCode}`;
+      lastCombinedTotal = data.combinedTotal || 0;
+      document.getElementById('bill-split-out').textContent = '';
+      document.getElementById('bill-total').textContent = formatINR(data.combinedTotal);
+      document.getElementById('bill-body').innerHTML = data.orders.length
+        ? data.orders.map((o) => `<div class="p-3 bg-white rule-all rounded-[2px]"><div class="flex justify-between font-mono-code font-semibold"><span>${escapeHTML(o.orderCode)}</span><span>${formatINR(o.total)}</span></div><div class="text-[#6e645b] mt-1">${o.items.map((i) => `${escapeHTML(i.name)} ×${i.quantity}`).join(', ')}</div></div>`).join('')
+        : '<p class="text-[#6e645b]">No orders placed yet on this table.</p>';
+      document.getElementById('bill-modal').classList.remove('hidden');
+    }
+    async function requestBill() {
+      await API.post(`/api/orders/table-bill/${encodeURIComponent(tableCode)}/request`, {});
+      document.getElementById('bill-modal').classList.add('hidden');
+      showToast('Bill requested! Our server is coming shortly.');
+    }
+
+    // Real-time live sold-out updates via SSE
+    const sse = new EventSource('/api/events?channel=all');
+    sse.addEventListener('menu.updated', () => loadData());
+
+    applyBrandMeta();
+    setMode(orderMode);
+    verifyTableIfPresent();
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff &amp; Owner Sign In — Rasika</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/rasika.css" />
+</head>
+<body class="bg-[#161311] text-[#f6f2ea] min-h-screen flex items-center justify-center p-5">
+  <div class="w-full max-w-md bg-[#fcfaf6] text-[#161311] rule-all rounded-[4px] p-8 sm:p-10 shadow-2xl">
+    <div class="text-center mb-8">
+      <div class="text-[10px] tracking-[0.35em] text-[#8f2d24] font-semibold mb-1">रसिका</div>
+      <h1 class="font-display text-3xl font-medium" data-brand-name>Rasika</h1>
+      <p class="font-mono-code text-[11px] uppercase tracking-[0.18em] text-[#6e645b] mt-2">Authorized Staff &amp; Owner Portal</p>
+    </div>
+
+    <form onsubmit="handleLogin(event)" class="space-y-4 text-sm">
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Staff Email</label>
+        <input id="email" type="email" required placeholder="owner@rasikakitchen.in" class="w-full px-3.5 py-2.5 bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e645b] mb-1">Password</label>
+        <input id="password" type="password" required placeholder="••••••••••" class="w-full px-3.5 py-2.5 bg-white rule-all rounded-[2px] outline-none focus:border-[#8f2d24]" />
+      </div>
+      <div id="err-box" class="hidden text-xs text-[#8f2d24] bg-[#f8e6e4] border border-[#8f2d24]/30 p-3 rounded-[2px]"></div>
+      <button type="submit" id="login-btn" class="btn-primary w-full !py-3 mt-2">Sign In Securely</button>
+    </form>
+
+    <div class="mt-6 pt-5 rule-t text-center text-xs text-[#6e645b]">
+      Protected by scrypt hashing, HttpOnly JWT sessions, 5-strike lockout &amp; audit logging.
+      <div class="mt-3"><a href="/" class="text-[#8f2d24] hover:underline">← Back to Customer Website</a></div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    const nextUrl = new URLSearchParams(window.location.search).get('next');
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('err-box');
+      errBox.classList.add('hidden');
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      try {
+        const res = await API.post('/api/auth/login', {
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value,
+        });
+        if (nextUrl && /^\/(admin|kitchen)$/.test(nextUrl)) {
+          window.location.href = nextUrl;
+        } else {
+          window.location.href = res.user.role === 'admin' ? '/admin' : '/kitchen';
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    applyBrandMeta();
+  </script>
+</body>
+</html>

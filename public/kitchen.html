@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitchen Display System (KDS) — Rasika</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css" />
+  <link rel="stylesheet" href="/css/rasika.css" />
+</head>
+<body class="bg-[#161311] text-[#f6f2ea] min-h-screen">
+  <header class="sticky top-0 z-30 bg-[#161311] border-b border-[#f6f2ea]/15 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <span class="font-display text-2xl" data-brand-name>Rasika</span>
+      <span class="font-mono-code text-[11px] uppercase tracking-[0.2em] px-2.5 py-1 bg-[#8f2d24] rounded-[2px]">KDS Live</span>
+      <span class="font-mono-code text-[11px] text-[#6ee7b7] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#6ee7b7] animate-pulse"></span> Real-Time</span>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <div id="station-tabs" class="flex gap-1 overflow-x-auto no-scrollbar"></div>
+      <button id="mute-btn" onclick="toggleMute()" class="px-3 py-1.5 border border-[#f6f2ea]/25 rounded-[2px] hover:bg-[#f6f2ea]/10"><i id="mute-icon" class="ri-volume-up-line"></i> Sound</button>
+      <a href="/captain" class="px-3 py-1.5 border border-[#f6f2ea]/25 rounded-[2px] hover:bg-[#f6f2ea]/10">Captain POS</a>
+      <a href="/display" target="_blank" class="px-3 py-1.5 border border-[#f6f2ea]/25 rounded-[2px] hover:bg-[#f6f2ea]/10">Token TV</a>
+      <button onclick="logout()" class="px-3 py-1.5 border border-[#f6f2ea]/25 rounded-[2px] hover:bg-[#8f2d24]">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Left Rail: Aggregated Batch Cook View (Petpooja-inspired!) -->
+    <aside class="lg:col-span-3 bg-[#221d1a] border border-[#f6f2ea]/12 rounded-[3px] p-4 h-fit">
+      <div class="font-mono-code text-[11px] uppercase tracking-[0.2em] text-[#c9a96e] mb-3">Batch Summary (To Cook)</div>
+      <div id="batch-list" class="space-y-2 text-xs"></div>
+    </aside>
+
+    <!-- Main Tickets Grid -->
+    <section class="lg:col-span-9">
+      <div id="kds-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    const STATIONS = ['All', 'Tandoor', 'Kitchen', 'Chaat', 'Fast Food', 'Drinks'];
+    let station = 'All', orders = [], batch = [], soundMuted = false;
+    function toggleMute() {
+      soundMuted = !soundMuted;
+      document.getElementById('mute-icon').className = soundMuted ? 'ri-volume-mute-line text-rose-400' : 'ri-volume-up-line';
+    }
+
+    function renderStations() {
+      document.getElementById('station-tabs').innerHTML = STATIONS.map((s) =>
+        `<button onclick="station='${s}';renderStations();renderKds();" class="px-3 py-1.5 rounded-[2px] font-mono-code text-[11px] uppercase border ${station === s ? 'bg-[#f6f2ea] text-[#161311] border-[#f6f2ea]' : 'border-[#f6f2ea]/20 text-[#c7bfb4]'}">${s}</button>`
+      ).join('');
+    }
+
+    function ageMinutes(iso) {
+      const ms = Date.now() - new Date(iso.endsWith('Z') ? iso : iso + 'Z').getTime();
+      return Math.max(0, Math.floor(ms / 60000));
+    }
+
+    function renderKds() {
+      const filtBatch = station === 'All' ? batch : batch.filter((b) => b.station === station);
+      document.getElementById('batch-list').innerHTML = filtBatch.length
+        ? filtBatch.map((b) => `<div class="flex justify-between items-center p-2.5 bg-[#161311] border border-[#f6f2ea]/10 rounded-[2px]"><span>${escapeHTML(b.name)}</span><span class="font-mono-code font-bold text-[#e9d5b1] text-sm">×${b.totalQty}</span></div>`).join('')
+        : '<p class="text-[#9c9388]">Kitchen queue is clear.</p>';
+
+      const visibleOrders = orders.filter((o) => station === 'All' || o.items.some((i) => i.station === station));
+      document.getElementById('kds-grid').innerHTML = visibleOrders.length
+        ? visibleOrders.map((o) => {
+            const mins = ageMinutes(o.createdAt);
+            const late = mins >= 15;
+            const etaLeft = 15 - mins;
+            const etaLabel = o.status === 'ready' ? 'READY' : etaLeft > 0 ? `ETA ${etaLeft}m` : `OVERDUE ${Math.abs(etaLeft)}m`;
+            const statusStyle = o.status === 'ready' ? 'border-[#6ee7b7]' : late ? 'border-rose-500' : o.status === 'preparing' ? 'border-[#c9a96e]' : 'border-[#f6f2ea]/20';
+            const shownItems = station === 'All' ? o.items : o.items.filter((i) => i.station === station);
+            return `
+              <article class="bg-[#221d1a] border-t-4 ${statusStyle} border border-[#f6f2ea]/12 rounded-[3px] p-4 flex flex-col">
+                <div class="flex items-start justify-between pb-3 border-b border-[#f6f2ea]/12">
+                  <div>
+                    <div class="font-mono-code text-lg font-semibold text-[#f6f2ea]">#${o.tokenNumber} · ${o.tableCode ? 'T-' + escapeHTML(o.tableCode) : escapeHTML(o.orderType.toUpperCase())}</div>
+                    <div class="text-[11px] text-[#c7bfb4]">${escapeHTML(o.orderCode)} · ${escapeHTML(o.customerName)}</div>
+                  </div>
+                  <span class="font-mono-code text-[10px] px-2 py-0.5 rounded-[2px] ${o.status==='ready' ? 'bg-[#15803d]' : late ? 'bg-rose-600' : 'bg-[#161311]'}">${etaLabel}</span>
+                </div>
+                <ul class="py-3 space-y-2.5 flex-1 text-sm">
+                  ${shownItems.map((i) => `
+                    <li class="flex justify-between gap-2">
+                      <div>
+                        <span class="font-semibold">${i.quantity}× ${escapeHTML(i.name)}</span>
+                        <div class="text-[11px] text-[#c9a96e]">${escapeHTML(i.spiceLevel)}${i.isJain ? ' · JAIN' : ''}${i.addons?.length ? ' · +' + i.addons.map((a) => escapeHTML(a.name)).join(', ') : ''}</div>
+                        ${i.prepNote ? `<div class="text-[11px] italic text-[#fca5a5]">Note: ${escapeHTML(i.prepNote)}</div>` : ''}
+                      </div>
+                      <span class="font-mono-code text-[10px] opacity-60">${escapeHTML(i.station)}</span>
+                    </li>`).join('')}
+                </ul>
+                <div class="pt-3 border-t border-[#f6f2ea]/12 flex gap-2">
+                  ${o.status === 'confirmed' ? `<button onclick="setStatus(${o.id}, 'preparing')" class="flex-1 py-2.5 bg-[#c9a96e] text-[#161311] font-bold text-xs uppercase rounded-[2px]">Start Cooking</button>` : ''}
+                  ${o.status === 'preparing' ? `<button onclick="setStatus(${o.id}, 'ready')" class="flex-1 py-2.5 bg-[#15803d] text-white font-bold text-xs uppercase rounded-[2px]">Mark Ready</button>` : ''}
+                  ${o.status === 'ready' ? `<button onclick="setStatus(${o.id}, 'served')" class="flex-1 py-2.5 bg-[#f6f2ea] text-[#161311] font-bold text-xs uppercase rounded-[2px]">Handed Over</button>` : ''}
+                </div>
+              </article>`;
+          }).join('')
+        : '<div class="col-span-full py-20 text-center text-[#9c9388] border border-dashed border-[#f6f2ea]/15 rounded-[3px]">No active kitchen tickets right now. New Table QR &amp; Online orders appear here instantly.</div>';
+    }
+
+    async function load() {
+      try {
+        const d = await API.get('/api/orders/kds');
+        orders = d.orders || [];
+        batch = d.batchSummary || [];
+        renderKds();
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) window.location.href = '/staff-login?next=/kitchen';
+      }
+    }
+
+    async function setStatus(id, status) {
+      await API.patch(`/api/orders/${id}/status`, { status });
+      showToast(`Order marked ${status.toUpperCase()}`);
+      load();
+    }
+
+    async function logout() {
+      await API.post('/api/auth/logout', {});
+      window.location.href = '/staff-login';
+    }
+
+    const sse = new EventSource('/api/events?channel=kitchen');
+    sse.addEventListener('order.created', () => { if (!soundMuted) playKitchenChime(); showToast('New KOT received!'); load(); });
+    sse.addEventListener('order.updated', load);
+    setInterval(renderKds, 30000);
+
+    applyBrandMeta();
+    renderStations();
+    load();
+  </script>
+</body>
+</html>
