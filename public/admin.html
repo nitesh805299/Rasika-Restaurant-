@@ -480,10 +480,12 @@
         const res = await API.post('/api/payments/payment-link', { orderCode });
         const link = res.shortUrl;
         try { await navigator.clipboard.writeText(link); } catch (_) {}
+        const o = allOrders.find((x) => x.orderCode === orderCode);
+        const guestName = String(o?.customerName || 'Guest').trim();
         const phone = String(rawPhone || '').replace(/\D/g, '').slice(-10);
         const msg = res.configured
-          ? `*Rasika — Payment Link*\nOrder: ${orderCode}\nAmount Due: ₹${total}\nPay securely via UPI / Card: ${link}`
-          : `*Rasika — Order Update*\nOrder: ${orderCode}\nAmount Due: ₹${total}\nTrack / Pay: ${link}`;
+          ? `Dear ${guestName},\n\nHere is your payment link for *${brandMeta.name || 'Rasika'}*:\nOrder: ${orderCode}\nAmount Due: ₹${total}\nPay securely via UPI / Card: ${link}`
+          : `Dear ${guestName},\n\nHere is your order update from *${brandMeta.name || 'Rasika'}*:\nOrder: ${orderCode}\nAmount Due: ₹${total}\nTrack / View Bill: ${link}`;
         if (phone.length === 10) {
           window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
         }
@@ -509,11 +511,19 @@
       const phone = String(o.customerPhone || '').replace(/\D/g, '').slice(-10);
       if (phone.length !== 10) return showToast('Valid 10-digit phone missing', 'err');
       const halfGst = (o.gst / 2).toFixed(2);
-      // Privacy-first: NO customer name and NO phone number inside the bill text!
+      // Individual bill addresses ONLY this customer by name (NEVER includes phone number!).
+      // Combined table bill stays 100% anonymous (zero names, zero phone numbers).
+      const guestName = String(o.customerName || 'Guest').trim();
+      const brandName = brandMeta.name || 'Rasika';
       const isPaid = o.paymentStatus === 'paid';
       const upiLine = !isPaid && brandMeta.upiId ? [`UPI ID: ${brandMeta.upiId}`] : [];
       const lines = [
-        `*${brandMeta.name || 'Rasika'} — ${isPaid ? 'Paid Tax Receipt' : 'Order Bill'}*`,
+        `Dear ${guestName},`,
+        isPaid
+          ? `Thank you for ordering from *${brandName}*! Here is your paid bill receipt:`
+          : `Thank you for ordering from *${brandName}*! Here is your bill:`,
+        ``,
+        `*${brandName} — ${isPaid ? 'Paid Tax Receipt' : 'Order Bill'}*`,
         `Order: ${o.orderCode} (Token #${o.tokenNumber})`,
         o.tableCode ? `Table: ${o.tableCode}` : `Type: ${o.orderType.toUpperCase()}`,
         `-------------------------`,
@@ -529,6 +539,8 @@
         `Payment Status: ${isPaid ? 'PAID ✅' : 'PENDING'}`,
         ...upiLine,
         `Live Status: ${window.location.origin}/track/${o.orderCode}`,
+        ``,
+        `Thank you, ${guestName}! We look forward to serving you again.`,
       ];
       window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
     }
