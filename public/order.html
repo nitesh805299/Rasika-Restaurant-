@@ -136,8 +136,9 @@
       </div>
 
       <div class="bg-[#ede6d9] p-4 rounded-[2px] text-xs space-y-1.5 font-mono-code">
+        <div id="co-tier-banner" class="hidden mb-1.5 px-2.5 py-1.5 rounded-[2px] text-[11px] font-sans font-semibold bg-[#f1f8f3] border border-[#15803d]/30 text-[#15803d]"></div>
         <div class="flex justify-between"><span>Subtotal (incl. add-ons)</span><span id="co-sub">₹0</span></div>
-        <div id="co-disc-row" class="hidden flex justify-between text-[#15803d] font-bold"><span>Coupon Discount</span><span id="co-disc">-₹0</span></div>
+        <div id="co-disc-row" class="hidden flex justify-between text-[#15803d] font-bold"><span id="co-disc-label">Discount</span><span id="co-disc">-₹0</span></div>
         <div class="flex justify-between"><span>Restaurant GST (5%)</span><span id="co-gst">₹0</span></div>
         <div class="flex justify-between" id="co-pack-row"><span>Eco Packaging</span><span id="co-pack">₹0</span></div>
         <div id="co-tip-row" class="hidden flex justify-between"><span>Staff Tip</span><span id="co-tip">₹0</span></div>
@@ -423,12 +424,17 @@
 
     function computeTotals() {
       const sub = cart.reduce((s, i) => s + (i.unitPrice + i.addons.reduce((a, b) => a + b.price, 0)) * i.quantity, 0);
-      const disc = Math.min(couponDiscount, sub);
+      const autoDisc = sub >= 2000 ? Math.round(sub * 0.25) : sub >= 1000 ? Math.round(sub * 0.20) : 0;
+      const autoLabel = sub >= 2000 ? 'Auto 25% OFF (₹2000+)' : sub >= 1000 ? 'Auto 20% OFF (₹1000+)' : '';
+      const cpDisc = Math.min(couponDiscount, sub);
+      const useAuto = autoDisc >= cpDisc && autoDisc > 0;
+      const disc = useAuto ? autoDisc : cpDisc;
+      const discLabel = useAuto ? autoLabel : (appliedCoupon ? `Coupon (${appliedCoupon})` : 'Discount');
       const taxable = Math.max(0, sub - disc);
       const gst = Math.round(taxable * 0.05);
       const pack = orderMode === 'dine_in' || sub === 0 ? 0 : 25;
       const tip = sub === 0 ? 0 : tipAmount;
-      return { sub, disc, gst, pack, tip, total: taxable + gst + pack + tip };
+      return { sub, disc, discLabel, gst, pack, tip, total: taxable + gst + pack + tip };
     }
     function updateTotals() {
       const cnt = cart.reduce((s, i) => s + i.quantity, 0);
@@ -437,7 +443,23 @@
       document.getElementById('sc-count').textContent = cnt;
       document.getElementById('sc-total').textContent = formatINR(t.total);
       document.getElementById('co-sub').textContent = formatINR(t.sub);
+      const banner = document.getElementById('co-tier-banner');
+      if (banner) {
+        if (t.sub >= 2000) {
+          banner.textContent = '🎉 Best Offer Unlocked: 25% OFF applied automatically!';
+          banner.classList.remove('hidden');
+        } else if (t.sub >= 1000) {
+          banner.textContent = `🎉 20% OFF applied! Add ${formatINR(2000 - t.sub)} more to unlock 25% OFF.`;
+          banner.classList.remove('hidden');
+        } else if (t.sub > 0) {
+          banner.textContent = `💡 Add ${formatINR(1000 - t.sub)} more to unlock 20% OFF (25% OFF on ₹2,000+).`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
       document.getElementById('co-disc-row').classList.toggle('hidden', t.disc <= 0);
+      document.getElementById('co-disc-label').textContent = t.discLabel;
       document.getElementById('co-disc').textContent = `-${formatINR(t.disc)}`;
       document.getElementById('co-gst').textContent = formatINR(t.gst);
       document.getElementById('co-pack').textContent = formatINR(t.pack);

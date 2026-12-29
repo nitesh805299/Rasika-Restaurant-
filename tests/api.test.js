@@ -508,3 +508,36 @@ test('13. 60-second identical-order fingerprint guard stops duplicates even with
   const o3 = (await r3.json()).order;
   assert.notEqual(o3.orderCode, o1.orderCode);
 });
+
+test('14. Auto tiered discounts: 20% off on ₹1000+ and 25% off on ₹2000+ (best single offer wins)', async () => {
+  const menu = (await (await fetch(`${baseUrl}/api/menu`)).json()).items;
+  const thali = menu.find((m) => m.name === 'Rasika Royal Veg Thali'); // ₹395
+
+  // 3 thalis = ₹1185 (>= ₹1000, < ₹2000) -> 20% off even if smaller WELCOME100 coupon passed!
+  const r1000 = await fetch(`${baseUrl}/api/orders`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      orderType: 'takeaway', customerName: 'Tier Guest 1', customerPhone: '9876540001',
+      paymentMethod: 'COUNTER', couponCode: 'WELCOME100',
+      items: [{ menuItemId: thali.id, quantity: 3 }],
+    }),
+  });
+  assert.equal(r1000.status, 201);
+  const o1 = (await r1000.json()).order;
+  assert.equal(o1.couponCode, 'AUTO20');
+  assert.equal(o1.discount, Math.round(thali.price * 3 * 0.20));
+
+  // 6 thalis = ₹2370 (>= ₹2000) -> 25% off!
+  const r2000 = await fetch(`${baseUrl}/api/orders`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      orderType: 'takeaway', customerName: 'Tier Guest 2', customerPhone: '9876540002',
+      paymentMethod: 'COUNTER',
+      items: [{ menuItemId: thali.id, quantity: 6 }],
+    }),
+  });
+  assert.equal(r2000.status, 201);
+  const o2 = (await r2000.json()).order;
+  assert.equal(o2.couponCode, 'AUTO25');
+  assert.equal(o2.discount, Math.round(thali.price * 6 * 0.25));
+});

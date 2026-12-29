@@ -199,17 +199,39 @@ router.post('/', orderLimiter, validate(createOrderSchema), async (req, res, nex
       }
 
       const rawTaxable = subtotal + addonTotal;
-      let discountInr = 0;
-      let appliedCoupon = null;
-      let couponIdToIncrement = null;
+      // Automatic tiered order discounts: ₹1000+ => 20% OFF, ₹2000+ => 25% OFF
+      let autoDiscount = 0;
+      let autoCode = null;
+      if (rawTaxable >= 2000) {
+        autoDiscount = Math.round(rawTaxable * 0.25);
+        autoCode = 'AUTO25';
+      } else if (rawTaxable >= 1000) {
+        autoDiscount = Math.round(rawTaxable * 0.20);
+        autoCode = 'AUTO20';
+      }
+
+      let couponDiscount = 0;
+      let validCoupon = null;
       if (d.couponCode) {
         const c = await tx.get('SELECT * FROM coupons WHERE code = ?', [d.couponCode.toUpperCase()]);
         const calc = computeDiscount(c, rawTaxable);
         if (calc.valid) {
-          discountInr = calc.discount;
-          appliedCoupon = c.code;
-          couponIdToIncrement = c.id;
+          couponDiscount = calc.discount;
+          validCoupon = c;
         }
+      }
+
+      // Apply whichever SINGLE discount is best for the guest (no unfair stacking!)
+      let discountInr = 0;
+      let appliedCoupon = null;
+      let couponIdToIncrement = null;
+      if (autoDiscount >= couponDiscount && autoDiscount > 0) {
+        discountInr = autoDiscount;
+        appliedCoupon = autoCode;
+      } else if (validCoupon && couponDiscount > 0) {
+        discountInr = couponDiscount;
+        appliedCoupon = validCoupon.code;
+        couponIdToIncrement = validCoupon.id;
       }
       const taxable = Math.max(0, rawTaxable - discountInr);
       const gst = Math.round(taxable * 0.05); // 5% Restaurant GST (2.5% CGST + 2.5% SGST)
