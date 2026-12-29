@@ -1,6 +1,6 @@
 const { ADMIN_EMAIL, ADMIN_PASSWORD, KITCHEN_EMAIL, KITCHEN_PASSWORD } = require('../config/env');
 const { hashPassword } = require('../utils/security');
-const { db } = require('./index');
+const { db, dbBool } = require('./index');
 
 const IMG = {
   chaat: '/images/cat-chaat.jpg',
@@ -173,7 +173,7 @@ async function seedDatabase() {
           (slug, name, category, station, jain_available, is_bestseller, is_spicy, price_inr, description, image_url, prep_minutes, modifiers_json)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(slug) DO NOTHING`,
-        [m.slug, m.name, m.category, m.station, m.jain, m.best, m.spicy, m.price, m.desc, m.img, m.prep, JSON.stringify(m.mods)]
+        [m.slug, m.name, m.category, m.station, dbBool(m.jain), dbBool(m.best), dbBool(m.spicy), m.price, m.desc, m.img, m.prep, JSON.stringify(m.mods)]
       );
     }
   }

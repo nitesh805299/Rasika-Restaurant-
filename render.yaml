@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: rasika-restaurant
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: QR_SIGNING_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: RESTAURANT_NAME
+        value: Rasika
+      - key: RESTAURANT_TAGLINE
+        value: Pure Veg Kitchen, Delhi Chaat & Mithai
+      - key: RESTAURANT_CITY
+        value: Connaught Place, New Delhi
+      - key: RESTAURANT_PHONE
+        value: +91 11 4567 8900
+      - key: RESTAURANT_GSTIN
+        value: 07AABCR1234F1Z5
+      - key: RESTAURANT_UPI_ID
+        sync: false
+      - key: ALLOW_DEMO_UPI
+        value: "false"
+      - key: ADMIN_EMAIL
+        value: owner@rasikakitchen.in
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: KITCHEN_EMAIL
+        value: kitchen@rasikakitchen.in
+      - key: KITCHEN_PASSWORD
+        sync: false
