@@ -136,7 +136,27 @@ router.post('/', orderLimiter, validate(createOrderSchema), async (req, res, nex
       return res.status(400).json({ error: 'Please enter a complete delivery address.' });
     }
 
-    const created = await db.withTransaction(async (tx) => {
+    const toUtcMs = (ts) => {
+      if (!ts) return 0;
+      if (ts instanceof Date) return ts.getTime();
+      const s = String(ts).trim();
+      const iso = s.includes('T') ? s : s.replace(' ', 'T') + 'Z';
+      const ms = Date.parse(iso);
+      return Number.isFinite(ms) ? ms : 0;
+    };
+    const normPhone10 = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+    const sigLines = (arr) =>
+      arr
+        .map((l) => {
+          const addons = Array.isArray(l.addons)
+            ? l.addons.map((a) => String(a.name || '')).sort().join(',')
+            : '';
+          return `${l.menuItemId}|${l.quantity}|${l.spiceLevel || 'Medium'}|${Boolean(l.isJain)}|${addons}|${String(l.prepNote || '').trim()}`;
+        })
+        .sort()
+        .join(';;');
+
+    const result = await db.withTransaction(async (tx) => {
       let subtotal = 0;
       let addonTotal = 0;
       const lines = [];
@@ -181,13 +201,14 @@ router.post('/', orderLimiter, validate(createOrderSchema), async (req, res, nex
       const rawTaxable = subtotal + addonTotal;
       let discountInr = 0;
       let appliedCoupon = null;
+      let couponIdToIncrement = null;
       if (d.couponCode) {
         const c = await tx.get('SELECT * FROM coupons WHERE code = ?', [d.couponCode.toUpperCase()]);
         const calc = computeDiscount(c, rawTaxable);
         if (calc.valid) {
           discountInr = calc.discount;
           appliedCoupon = c.code;
-          await tx.run('UPDATE coupons SET usage_count = usage_count + 1 WHERE id = ?', [c.id]);
+          couponIdToIncrement = c.id;
         }
       }
       const taxable = Math.max(0, rawTaxable - discountInr);
@@ -195,6 +216,27 @@ router.post('/', orderLimiter, validate(createOrderSchema), async (req, res, nex
       const packaging = d.orderType === 'dine_in' ? 0 : 25;
       const tipInr = Math.max(0, Math.min(5000, Number(d.tipInr || 0)));
       const total = taxable + gst + packaging + tipInr;
+
+      // 60-second identical-order guard (stops accidental multi-taps, Back button, or lost idempotency key!)
+      const targetPhone10 = normPhone10(d.customerPhone);
+      const targetSig = sigLines(lines);
+      const recentRows = await tx.all(
+        "SELECT * FROM orders WHERE order_type = ? AND total_inr = ? AND status != 'cancelled' ORDER BY id DESC LIMIT 15",
+        [d.orderType, total]
+      );
+      for (const prev of recentRows) {
+        if (Date.now() - toUtcMs(prev.created_at) > 60_000) continue;
+        if (normPhone10(prev.customer_phone) !== targetPhone10) continue;
+        if ((prev.table_code || null) !== (tableCode || null)) continue;
+        const [hydratedPrev] = await hydrateOrders([prev]);
+        if (sigLines(hydratedPrev.items) === targetSig) {
+          return { order: hydratedPrev, duplicate: true };
+        }
+      }
+
+      if (couponIdToIncrement) {
+        await tx.run('UPDATE coupons SET usage_count = usage_count + 1 WHERE id = ?', [couponIdToIncrement]);
+      }
 
       // Multi-round running table bill grouping!
       let billGroupId = null;
@@ -231,8 +273,13 @@ router.post('/', orderLimiter, validate(createOrderSchema), async (req, res, nex
       }
 
       const row = await tx.get('SELECT * FROM orders WHERE id = ?', [info.lastInsertRowid]);
-      return (await hydrateOrders([row]))[0];
+      return { order: (await hydrateOrders([row]))[0], duplicate: false };
     });
+
+    if (result.duplicate) {
+      return res.status(200).json({ order: result.order, duplicate: true });
+    }
+    const created = result.order;
 
     if (created.status === 'confirmed') {
       broadcast('order.created', created, ['kitchen', 'admin', 'display']);

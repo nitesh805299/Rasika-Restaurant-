@@ -472,3 +472,39 @@ test('12. Reservation status updates, tracker phone masking & Zod v4 error valid
   const tracked = (await (await fetch(`${baseUrl}/api/orders/track/${allOrders[0].orderCode}`)).json()).order;
   assert.ok(tracked.customerPhone.includes('••••••'), 'Public tracker must mask phone number');
 });
+
+test('13. 60-second identical-order fingerprint guard stops duplicates even with NEW Idempotency-Key', async () => {
+  const basePayload = {
+    orderType: 'takeaway',
+    customerName: 'Ayan Test',
+    customerPhone: '9839290320',
+    paymentMethod: 'COUNTER',
+    items: [{ menuItemId: 9, quantity: 2 }],
+  };
+  // First click (key-1)
+  const r1 = await fetch(`${baseUrl}/api/orders`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...basePayload, idempotencyKey: 'first-tap-uuid-111111' }),
+  });
+  assert.equal(r1.status, 201);
+  const o1 = (await r1.json()).order;
+
+  // Second accidental click with a BRAND-NEW key (key-2) inside 60s -> blocked, returns original!
+  const r2 = await fetch(`${baseUrl}/api/orders`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...basePayload, idempotencyKey: 'second-tap-uuid-222222' }),
+  });
+  assert.equal(r2.status, 200);
+  const b2 = await r2.json();
+  assert.equal(b2.duplicate, true);
+  assert.equal(b2.order.orderCode, o1.orderCode);
+
+  // Different quantity (3 instead of 2) -> allowed as a distinct new order!
+  const r3 = await fetch(`${baseUrl}/api/orders`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...basePayload, idempotencyKey: 'different-qty-uuid-333333', items: [{ menuItemId: 9, quantity: 3 }] }),
+  });
+  assert.equal(r3.status, 201);
+  const o3 = (await r3.json()).order;
+  assert.notEqual(o3.orderCode, o1.orderCode);
+});

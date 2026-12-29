@@ -210,9 +210,19 @@
     let lang = localStorage.getItem('rk_lang') || 'en';
     let appliedCoupon = null, couponDiscount = 0, tipAmount = 0, activeCoupons = [], lastCombinedTotal = 0;
     let checkoutIdemKey = null;
+    let isSubmittingOrder = false;
     function newIdemKey() {
       return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `idem-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
     }
+    window.addEventListener('pageshow', (ev) => {
+      if (ev.persisted && isSubmittingOrder) {
+        isSubmittingOrder = false;
+        const btn = document.getElementById('co-submit');
+        if (btn) btn.disabled = false;
+        closeCheckout();
+        updateTotals();
+      }
+    });
 
     function toggleLang() {
       lang = lang === 'en' ? 'hi' : 'en';
@@ -472,6 +482,7 @@
       const item = menu.find((m) => m.id === id);
       if (!item) return;
       cart.push({ menuItemId: item.id, name: item.name, unitPrice: item.price, spiceLevel: 'Medium', isJain: false, addonIds: [], addons: [], prepNote: '', quantity: 1 });
+      checkoutIdemKey = newIdemKey();
       showToast(`Added ${item.name}`);
       openCheckout();
     }
@@ -486,7 +497,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="font-mono-code font-semibold">${formatINR((c.unitPrice + c.addons.reduce((a, b) => a + b.price, 0)) * c.quantity)}</span>
-            <button onclick="cart.splice(${idx},1);updateTotals();cart.length?openCheckout():closeCheckout();" class="text-[#8f2d24]"><i class="ri-delete-bin-line"></i></button>
+            <button onclick="cart.splice(${idx},1);checkoutIdemKey=newIdemKey();updateTotals();cart.length?openCheckout():closeCheckout();" class="text-[#8f2d24]"><i class="ri-delete-bin-line"></i></button>
           </div>
         </div>`).join('');
       renderUpsells();
@@ -497,8 +508,13 @@
 
     async function submitOrder(e) {
       e.preventDefault();
+      if (isSubmittingOrder || !cart.length) return;
+      isSubmittingOrder = true;
       const btn = document.getElementById('co-submit');
+      const origBtnHtml = btn.innerHTML;
+      let orderSucceeded = false;
       btn.disabled = true;
+      btn.innerHTML = '<i class="ri-loader-4-line animate-spin"></i> Placing Order...';
       try {
         const payMethod = document.querySelector('input[name="pay"]:checked').value;
         const payload = {
@@ -516,10 +532,11 @@
           items: cart.map(({ menuItemId, quantity, spiceLevel, isJain, addonIds, prepNote }) => ({ menuItemId, quantity, spiceLevel, isJain, addonIds, prepNote })),
         };
         const res = await API.post('/api/orders', payload);
-        checkoutIdemKey = null;
+        orderSucceeded = true;
         const order = res.order;
 
         if (payMethod === 'RAZORPAY' && payConfig.razorpayEnabled) {
+          btn.innerHTML = 'Opening Secure Payment...';
           const rz = await API.post('/api/payments/create-order', { orderCode: order.orderCode });
           const rzp = new Razorpay({
             key: rz.keyId,
@@ -530,19 +547,36 @@
             order_id: rz.razorpayOrderId,
             prefill: { name: payload.customerName, contact: payload.customerPhone },
             theme: { color: '#8f2d24' },
+            modal: {
+              ondismiss: () => {
+                isSubmittingOrder = false;
+                btn.disabled = false;
+                btn.innerHTML = origBtnHtml;
+              },
+            },
             handler: async (response) => {
               await API.post('/api/payments/verify', { orderCode: order.orderCode, ...response });
-              window.location.href = `/track/${order.orderCode}`;
+              cart = [];
+              updateTotals();
+              window.location.replace(`/track/${order.orderCode}`);
             },
           });
           rzp.open();
           return;
         }
-        window.location.href = `/track/${order.orderCode}`;
+        // Keep button locked & clear cart immediately so rapid taps / Back button NEVER duplicate!
+        cart = [];
+        updateTotals();
+        btn.innerHTML = '<i class="ri-check-line"></i> Order Placed! Opening Tracker...';
+        window.location.replace(`/track/${order.orderCode}`);
       } catch (err) {
         showToast(err.message, 'err');
       } finally {
-        btn.disabled = false;
+        if (!orderSucceeded) {
+          isSubmittingOrder = false;
+          btn.disabled = false;
+          btn.innerHTML = origBtnHtml;
+        }
       }
     }
 
