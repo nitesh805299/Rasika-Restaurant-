@@ -19,6 +19,6 @@ jobs:
         env:
           BACKEND_URL: ${{ vars.BACKEND_URL }}
         run: |
-          TARGET="${BACKEND_URL:-https://rasika-restaurant.onrender.com}"
+          TARGET="${BACKEND_URL:-https://rasika-restaurant-9262.onrender.com}"
           curl --silent --show-error --fail --max-time 90 --retry 2 --retry-delay 10 \
             "${TARGET%/}/api/health"
